@@ -108,16 +108,21 @@ Views `reservation_details` and `employee_details` expose the joined data withou
 - DEFINES_ACCESS and ADMIN_PRIVILEGES store access/privilege assignments. The Flask interface authorizes actions by the account's role and business scope; it does not evaluate these assignment rows as permission rules.
 - A customer's cart is reset at login and deleted on explicit logout. Closing a browser or stopping the server does not itself delete database cart rows; the next login resets them.
 - Exact historical revenue by equipment or business is unavailable after rate changes because per-reservation charged prices are not stored. This reporting limitation does not violate 3NF.
+- Named administrator forms preserve the customer on a paid reservation and prevent reassignment of staff whose login scope would become stale (including a manager with login-linked employees). These are application safeguards, not new database functional dependencies. Reservations retain payment assignments and are changed by status rather than deleted through the normal management form.
 
 ## Interface and aggregates
 
-- **Customers:** browse equipment, build a cart, check out with a card (last four digits stored), and view their rentals with a personal summary (rental count, estimated spend, status counts).
+- **Customers:** self-register, sign in, browse equipment, build a cart, check out with a card (last four digits stored), and view their rentals with a personal summary (rental count, estimated spend, status counts).
 - **Employees and managers:** see rentals for their own business, business-wide aggregates (rentals by status, estimated revenue, top equipment), and check out a customer for in-store rentals. Managers also manage their equipment and create staff accounts within their business.
-- **Administrators:** browse the 12 operational tables and two views, add, edit, and delete operational rows where permitted, create accounts through dedicated forms, and view system-wide aggregates (totals, revenue by business, status counts, top equipment, staff per business).
+- **Administrators:** use named business/account creation tasks, record-management forms, and system-wide reports. Management supports businesses, customers, staff, equipment, and reservations; related records are selected by name rather than typed IDs. Administrators create subsequent administrator accounts through the application. The normal home has no raw-table picker or Edit data menu; administrator-only diagnostic routes remain for developer compatibility.
 
-All write actions are role-checked and protected by a CSRF token.
+The report catalog contains five customer reports, five employee reports, seven manager reports, and eight administrator reports, collectively using COUNT, SUM, AVG, MIN, and MAX.
 
-## Sample data
+All write actions are role-checked and protected by a CSRF token. Every signed-in role can view its profile, change its own password, and log out. Routine user database access occurs through the application; direct SQL is reserved for developer setup, migration, export, and verification maintenance.
+
+Fresh setup generates a unique random initial password for every seeded login, stores its salted password hash in AUTH_ACCOUNT, and writes initial sign-in details to `demo_credentials_<database>.json` beside the private database configuration. This file has mode `0600`, is ignored by Git, and is neither overwritten nor refreshed after in-app password changes. The database has no hardcoded shared login password. Only the first administrator receives a bootstrap login; later administrators must be created through the protected application form. Existing databases and accounts are not reseeded or reset.
+
+## Fresh sample data
 
 | Table | Records |
 |---|---:|
@@ -133,11 +138,13 @@ All write actions are role-checked and protected by a CSRF token.
 | admin_privileges | 40 |
 | cart | 0 |
 | cart_item | 0 |
-| auth_account | 91 |
-| Total | 403 |
+| auth_account | 72 |
+| Total | 384 |
 
-Names, addresses, and gmail.com addresses are synthetic. `verify_database.py` checks exact row counts, key and constraint counts, orphan rows, the triggers, and about two dozen rejected-invalid-data trials; every trial change is rolled back, and results are written to `submission/verification_results.json`.
+The 72 fresh login accounts comprise 31 customers, 20 employees, 20 managers, and one initial administrator. The other 19 ADMIN person rows support historical access/privilege examples and have no login accounts; they are not administrator users. The separately preserved legacy database retains its 91 accounts after its role migration, so its earlier 403-row baseline must not be confused with this fresh-install baseline.
+
+Names, addresses, and gmail.com addresses are synthetic. `verify_database.py` checks exact fresh row counts, authentication role counts, keys and constraints, all 16 foreign-key relationships for orphan rows, triggers, and accepted/rejected data trials. Every trial row change is rolled back, and results are written to `submission/verification_results.json`.
 
 ## Screenshots
 
-The [submission screenshots](../submission/screenshots/) document the browser interface.
+The [submission screenshots](../submission/screenshots/) document browser features. Earlier raw-table screenshots are historical pre-final GUI diagnostic captures from the earlier fixture; they are not the final normal administrator workflow. Updated named management and account-flow captures document the final operation-oriented interface.

@@ -2,6 +2,9 @@
 {% block content %}
   <section class="views">
     <h2>{{ title }}</h2>
+    {% for category, message in messages %}
+      <section class="status {{ 'success' if category == 'success' else 'error' }}"><span>{{ message }}</span></section>
+    {% endfor %}
     <p><a href="{{ url_for('dashboard') }}">&larr; Admin home</a></p>
     <p class="muted">{{ description }}</p>
     {% if screen %}
@@ -10,9 +13,15 @@
       {% if s.rows %}
         <div class="table-wrap">
           <table>
-            <thead><tr>{% for h in s.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+            <thead><tr>{% for h in s.headers %}<th>{{ h }}</th>{% endfor %}{% if s.manageable %}<th>Action</th>{% endif %}</tr></thead>
             <tbody>
-              {% for row in s.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+              {% for row in s.rows %}
+                <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+                  {% if s.manageable %}{% set record = s.records[loop.index0] %}
+                    <td><a href="{{ url_for('admin_manage_record', entity=record.entity, record_id=record.record_id) }}">Manage</a></td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
             </tbody>
           </table>
         </div>

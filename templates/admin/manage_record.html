@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="views">
+  <h2>{{ 'Delete' if deleting else 'Manage' }} {{ spec.title }}</h2>
+  <p><a href="{{ url_for('admin_screen', screen=spec.screen) }}">&larr; Back to {{ spec.screen }}</a></p>
+  {% for category, message in messages %}
+    <section class="status {{ 'success' if category == 'success' else 'error' }}"><span>{{ message }}</span></section>
+  {% endfor %}
+  <h3>{{ record_label }}</h3>
+  {% if deleting %}
+    <p>Delete this {{ spec.title }}? This permanently removes the named record. Linked records will prevent deletion.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="delete">
+      <label><input type="checkbox" name="confirm_delete" value="yes" required> I confirm deletion of {{ record_label }}.</label>
+      <p><button type="submit">Delete {{ spec.title }}</button>
+        <a href="{{ url_for('admin_manage_record', entity=entity, record_id=record_id) }}">Cancel</a></p>
+    </form>
+  {% else %}
+    <form class="auth-form" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="update">
+      {% for name, label, kind, limit in spec.fields %}
+        <p><label for="{{ name }}">{{ label }}</label>
+        {% if kind == 'select' %}
+          <select id="{{ name }}" name="{{ name }}" required>
+            {% for option in options[name] %}
+              {% if name not in locked_fields or option.value|string == record[name]|string %}
+                <option value="{{ option.value }}" {% if option.value|string == values[name]|string %}selected{% endif %}>{{ option.label }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+          {% if name in locked_fields %}<span class="muted">{{ locked_fields[name] }}</span>{% endif %}
+        {% else %}
+          <input id="{{ name }}" name="{{ name }}" type="{{ kind }}" value="{{ values[name] }}" required
+                 {% if limit %}maxlength="{{ limit }}"{% endif %}
+                 {% if kind == 'number' %}min="0.01" max="99999999.99" step="0.01"{% endif %}
+                 {% if kind == 'datetime-local' %}step="1800"{% endif %}>
+        {% endif %}</p>
+      {% endfor %}
+      {% if entity == 'equipment' %}
+        <p class="muted">The existing equipment photo is preserved. Use Retired status to preserve rental history when removing equipment from service.</p>
+      {% elif entity == 'reservation' %}
+        <p class="muted">Payment assignment is preserved.</p>
+        {% if payment %}<p>Payment: ${{ '%.2f'|format(payment.amount) }} · {{ payment.payment_date }} · card ending {{ payment.card_last4 }}</p>
+        {% else %}<p>No payment assigned.</p>{% endif %}
+      {% endif %}
+      <button type="submit">Save changes</button>
+    </form>
+    {% if entity != 'reservation' %}
+      <p><a href="{{ url_for('admin_manage_record', entity=entity, record_id=record_id, confirm='delete') }}">Delete this {{ spec.title }}&hellip;</a></p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

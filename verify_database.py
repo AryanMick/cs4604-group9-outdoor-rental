@@ -26,8 +26,8 @@ def verify() -> dict:
             for table in db_tools.SCHEMA_TABLES:
                 counts[table] = scalar(cursor, f"SELECT COUNT(*) FROM `{table}`")
             assert counts == db_tools.EXPECTED_COUNTS
-            assert sum(counts.values()) == 403
-            checks.append("All 13 base tables have their expected counts (403 total rows)")
+            assert sum(counts.values()) == 384
+            checks.append("All 13 base tables have their expected counts (384 total rows)")
 
             primary_keys = scalar(
                 cursor,
@@ -148,8 +148,8 @@ def verify() -> dict:
             assert sample_emails == 0
             checks.append("Every sample account email is the lowercase name plus @gmail.com")
             cursor.execute("SELECT role, COUNT(*) FROM auth_account GROUP BY role")
-            assert dict(cursor.fetchall()) == {"CUSTOMER": 31, "EMPLOYEE": 20, "MANAGER": 20, "ADMIN": 20}
-            checks.append("All four authentication roles have their expected sample accounts; no legacy STAFF remains")
+            assert dict(cursor.fetchall()) == {"CUSTOMER": 31, "EMPLOYEE": 20, "MANAGER": 20, "ADMIN": 1}
+            checks.append("Authentication roles have 31 customers, 20 employees, 20 managers, and only the first admin; no legacy STAFF remains")
         connection.rollback()
 
         equipment_columns = "equipment_id,equipment_type,description,rate,rate_unit,status,business_id"
@@ -280,7 +280,7 @@ def verify() -> dict:
             "checks": checks,
             "limits": [
                 "Reservation overlap is enforced by database triggers (database/03_triggers.sql); the browser interface re-checks it before booking.",
-                "The browser interface is local; staff and admin edits go through role-checked, CSRF-protected forms, and MySQL Workbench remains available for bulk changes.",
+                "All end-user database access uses the local application. Admin operations use role-checked, CSRF-protected forms; raw table routes are limited to admin diagnostics.",
             ],
         }
         destination = db_tools.PACKAGE / "submission" / "verification_results.json"

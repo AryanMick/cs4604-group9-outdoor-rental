@@ -209,6 +209,78 @@ def admin_screen(screen: str):
                            sections=[data], screen=screen)
 
 
+@app.route("/admin/manage/<entity>/<int:record_id>", methods=["GET", "POST"])
+def admin_manage_record(entity: str, record_id: int):
+    """Edit a named business record using bounded fields and named relationships."""
+    deny_unless_admin()
+    if entity not in admin_views.OPERATIONS or record_id < 1:
+        abort(404)
+    if request.method == "POST":
+        _validate_account_csrf()
+    try:
+        data = admin_views.load_operation(entity, record_id)
+    except (RuntimeError, pymysql.MySQLError):
+        app.logger.exception("Unable to load admin operation")
+        abort(503)
+    if data is None:
+        abort(404)
+    spec = data["spec"]
+    deleting = request.args.get("confirm") == "delete"
+    status = 200
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "delete":
+            if entity == "reservation":
+                abort(400)
+            deleting = True
+            if (set(request.form) != {"action", "csrf_token", "confirm_delete"}
+                    or request.form.get("confirm_delete") != "yes"
+                    or any(len(request.form.getlist(name)) != 1 for name in request.form)):
+                flash("Confirm the named record before deleting it.", "error")
+                status = 400
+            else:
+                try:
+                    table_actions.delete_record(spec["table"], {spec["pk"]: record_id})
+                except ValueError:
+                    flash("This record is still linked to other records and cannot be deleted. Keep it for its history; equipment can be marked Retired instead.", "error")
+                    status = 409
+                except (RuntimeError, pymysql.MySQLError):
+                    app.logger.exception("Admin delete failed")
+                    flash("Unable to delete this record. Check the database connection and try again.", "error")
+                    status = 503
+                else:
+                    flash(f"Deleted {data['record_label']}.", "success")
+                    return redirect(url_for("admin_screen", screen=spec["screen"]))
+        elif action == "update":
+            try:
+                values = admin_views.validate_operation(entity, request.form, data["options"],
+                                                        data["record"], data["locked_fields"])
+            except ValueError as exc:
+                flash(str(exc), "error")
+                data["values"].update({name: request.form.get(name, "") for name, *_ in spec["fields"]})
+                status = 400
+            else:
+                try:
+                    table_actions.update_record(spec["table"], {spec["pk"]: record_id}, values)
+                except ValueError:
+                    flash("These changes conflict with an existing reservation or related record. Review the dates and assignments and try again.", "error")
+                    data["values"].update({name: request.form.get(name, "") for name, *_ in spec["fields"]})
+                    status = 409
+                except (RuntimeError, pymysql.MySQLError):
+                    app.logger.exception("Admin update failed")
+                    flash("Unable to save this record. Check the database connection and try again.", "error")
+                    status = 503
+                else:
+                    flash(f"Saved changes to {data['record_label']}.", "success")
+                    return redirect(url_for("admin_screen", screen=spec["screen"]))
+        else:
+            abort(400)
+    if deleting and entity == "reservation":
+        abort(404)
+    return render_template("admin/manage_record.html", entity=entity, record_id=record_id,
+                           deleting=deleting, **data), status
+
+
 @app.route("/manager")
 def manager_dashboard():
     deny_unless_manager()
@@ -775,6 +847,13 @@ def change_password():
     current_password = request.form.get("current_password", "")
     new_password = request.form.get("new_password", "")
     confirm_password = request.form.get("confirm_password", "")
+
+    if not current_password.strip():
+        flash("Current password is required.", "error")
+        return render_template("auth/change_password.html"), 400
+    if not new_password.strip() or len(new_password) > 1024:
+        flash("New password must contain 1 to 1024 characters and cannot be blank.", "error")
+        return render_template("auth/change_password.html"), 400
 
     if (confirm_password != new_password):
         flash("Passwords must match", "error")

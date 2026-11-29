@@ -17,8 +17,8 @@ On macOS or Linux, try `python3 start.py`
 
 The first run installs the packages and asks for your MySQL login
 Use the username and password from your own MySQL installation
-It saves them privately in `db_config.json` and loads sample data into a new or empty database
-Existing data stays saved
+It saves the MySQL connection settings privately in `db_config.json` and loads sample data into a new or empty database
+Existing data stays saved; setup does not reset existing login accounts or passwords
 
 The browser opens automatically at [http://127.0.0.1:5001](http://127.0.0.1:5001)
 Stop with **Ctrl+C** and run the same command next time
@@ -26,24 +26,25 @@ Stop with **Ctrl+C** and run the same command next time
 ## Use it
 
 - **Login** uses the email and password in `auth_account`; customers can create an account with **Register**. Roles are customer, employee, manager, and admin
-- Sample customer login: `alexcarter@gmail.com` with password `password`
+- Fresh setup generates unique random initial passwords and saves the sign-in details in `demo_credentials_<database>.json` beside `db_config.json`. Open this private local file to find the account email and initial password for the role you want to demonstrate; there is no shared default password. The file is created with mode `0600`, is ignored by Git, and is never overwritten. Password changes in the application do not update this initial-credentials file.
+- Fresh sample databases have 72 login accounts: 31 customers, 20 employees, 20 managers, and one initial administrator. The other 19 `admin` person rows are historical sample records without login accounts. Only the first administrator is bootstrapped during setup; sign in as that administrator to create later administrator accounts with **Add an administrator**.
+- Each user signs in with a unique email and a password. The database stores salted password hashes. Customers can self-register; every signed-in role can use **My account / Profile** to change their own password and **Log out** to end the session.
 - Customers choose a business, add equipment to their own cart, and complete the practice checkout
 - On a business page, choose **Sort by** and click **Apply** to order equipment by name or listed rate
 - On the business selection page, search by equipment type, description, or business name. Equipment matches link to the matching items at that business; availability is checked when choosing rental dates.
 - **Employees and managers** get a dashboard with tabs: **Rentals** (reservations for their own business), **Business data** (aggregates: rentals by status, estimated revenue, top equipment) and **Customer checkout** (book a rental for a walk-in customer; a demonstration card payment, last 4 digits saved). Managers also manage equipment and staff.
-- **Admins** see system-wide aggregates (totals, revenue by business, status counts, top equipment, staff per business) on the home page, and can browse, add, edit, and delete records in the 12 operational tables. Credential accounts use the dedicated registration and account-creation forms
+- **Admins** use **Add a business**, **Add a manager**, **Add an employee**, **Add an administrator**, **Find and manage records**, and **Reports & statistics**. Management screens show names and named selection lists for related businesses, people, and equipment. Credential accounts use the dedicated registration and account-creation forms
 - **Customers** see a personal rental summary at the top of **My Rentals**
-- To add a row as an admin, click **Add record**, fill in the required fields, then **Insert record**
-- To change a row, click **Edit** beside it, change the fields, then **Save changes**. Primary-key columns cannot be edited and blank fields are saved as NULL.
-- Use `YYYY-MM-DD HH:MM:SS` for date and time fields and existing IDs for related records
-- Click **Delete** beside a row and confirm — MySQL blocks deletion when another record depends on it
+- To create a business or account, use the matching **Add** task and select the named business or manager where required
+- To change a business, customer, staff member, equipment item, or reservation, open its named list under **Find and manage records**, choose **Manage**, and save the operation form. Select related records by name; memorizing database IDs is unnecessary. Paid reservations retain their original customer, and staff assignments linked to login accounts stay fixed in these forms to preserve account scope.
+- For a permitted deletion, choose the named record, open **Delete this ...**, and confirm the named item. Linked rental history or other dependent records prevent deletion; use equipment retirement and reservation status changes to preserve history.
 - Checkout is a demonstration payment; only the last 4 card digits are saved
 - **My Rentals** shows only the session customer's saved reservations, grouped by payment/order. Future `RESERVED` items appear in **Pending Pickup**; started `RESERVED` items, including overdue ones, appear in **Active Rentals**. **Rental History** contains `RETURNED` and `CANCELLED` items. Pickup is not tracked separately.
 - The saved payment total is for the whole order. Per-item costs are estimates calculated using current rates because the schema does not store the original item price.
 - The customer's cart is deleted when they log out
-- Open MySQL Workbench with the same login to run SQL, such as `SELECT * FROM customer;`
+- Routine user tasks are completed through the application. Direct database tools are reserved for developer setup, migration, export, and verification maintenance.
 
-## Older database copies
+## Developer setup and older database copies
 
 The new login needs the `auth_account` table
 If your database was created before that change, set a new database name in `db_config.json` and run `python start.py`
@@ -51,7 +52,7 @@ Setup fills the new database and keeps the old one
 
 If your existing `auth_account` table uses the legacy `STAFF` role for employees and managers, **back up the database first**. Inspect its checks with `SHOW CREATE TABLE auth_account;`. Run `database/06_migrate_legacy_staff_auth_roles.sql` in MySQL Workbench only when the legacy `auth_role_valid` and `auth_role_link_valid` checks are present and permit `STAFF`. The script drops those checks, converts STAFF accounts using their employee/manager link, and restores the four-role checks. It preserves account rows and IDs. Do not run it on a fresh or already migrated schema; it is a one-time legacy migration, not a reset or general repair script. Confirm the account count and test employee and manager logins after migrating.
 
-The MySQL account needs permission to create the database, triggers, and routines
+The MySQL account needs permission to create the database, triggers, and routines. These SQL setup/migration steps are developer maintenance, not instructions for routine end users. Existing databases and their accounts are not reseeded or reset; the preserved 91-account legacy fixture is separate from the new 72-account sample baseline.
 
 Equipment images for customer browsing and cart review live in `static/img/`; `image_url` stores a path relative to `static/` (for example, `img/mountainBike.jpg`). If an image file is missing, those pages use the bundled `img/placeholder.svg` fallback. My Rentals keeps its existing local-image check and placeholder fallback.
 
@@ -65,12 +66,12 @@ The boardshop equipment photos are from Pexels: [mountain bike](https://www.pexe
 
 ### Test customer rentals
 
-1. Run `python start.py`, click **Login**, and sign in with `alexcarter@gmail.com` / `password`.
+1. Run `python start.py`, click **Login**, and use a customer email and its generated initial password from your private `demo_credentials_<database>.json` file (or register a new customer).
 2. Open **My Rentals** to see that customer's reservations.
 3. Add two available items with future, non-overlapping booking times (day-rate items need whole 24-hour days) and complete the simulated checkout.
 4. Click **My Rentals** on the confirmation screen. Both items should appear under one payment in **Pending Pickup**, with business, dates, status, cost, and image fallback.
 5. Log out and back in: reservations persist although the cart is reset.
-6. To exercise Active Rentals and History, use existing staff/admin controls or Workbench on your local test database. A `RESERVED` row whose start has passed is active; a passed due date shows an overdue warning. Set a demo reservation to `RETURNED` or `CANCELLED` to move it to history. Do not create a new status.
+6. To exercise Active Rentals and History, an administrator can open **Find and manage records → Reservations**, select the named customer/equipment booking, and change its status in the management form. A `RESERVED` booking whose start has passed is active; a passed due date shows an overdue warning. Set a demo booking to `RETURNED` or `CANCELLED` to move it to history.
 7. Other customers' reservations must not appear. Automated tests also cover session scoping, mixed-status multi-item orders, missing data, image fallback, and database errors: `python -m unittest discover tests`.
 
 ## If it fails
@@ -80,12 +81,13 @@ The boardshop equipment photos are from Pexels: [mountain bike](https://www.pexe
 - **Port 5001 in use:** stop the other running copy with Ctrl+C
 
 Each teammate uses their own MySQL server and login
-Keep `db_config.json` and `.venv` on your computer only
+Keep `db_config.json`, `demo_credentials_<database>.json`, and `.venv` on your computer only. Never commit or distribute the private initial-credentials file
 
 ## Files
 
 - `start.py` — starts the project
 - `db_tools.py` — connects to MySQL and loads the SQL files
+- `auth_seed.py` — generates fresh-only individual demo credentials and password hashes
 - `add_boardshop.py` — adds the demo boardshop to an existing database
 - `add_mountain_bikes.py` — adds demo mountain bikes to selected existing sample shops
 - `database/` — table definitions, sample data, and reservation triggers
@@ -97,7 +99,7 @@ Keep `db_config.json` and `.venv` on your computer only
 
 ## Reports and admin screens
 
-Every user type has at least five labelled statistical reports (customer: My statistics on My Rentals; employee and manager: Business data tab; admin: Reports & statistics). Together they use COUNT, SUM, AVG, MIN and MAX. The admin home is task-oriented (add business/manager/employee/admin, look up records by name, reports); raw table editing is under Edit data.
+The application provides five customer reports (My statistics on My Rentals), five employee reports and seven manager reports (Business data tab), and eight administrator reports (Reports & statistics). Together they use COUNT, SUM, AVG, MIN and MAX. The admin home groups account/business creation, named record management, and reports by task. It does not expose a raw-table picker or an Edit data menu. Administrator-only diagnostic routes remain for developer compatibility; they are not required for ordinary user workflows.
 
 ## Schema and reporting limits
 

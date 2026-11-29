@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import sys
 
+import auth_seed
+
 PACKAGE = Path(__file__).resolve().parent
 CONFIG_FILE = Path(os.environ.get("GROUP9_DB_CONFIG", PACKAGE / "db_config.json"))
 TABLES = (
@@ -38,7 +40,7 @@ EXPECTED_COUNTS = {
     "admin_privileges": 40,
     "cart": 0,
     "cart_item": 0,
-    "auth_account": 91,
+    "auth_account": 72,
 }
 
 
@@ -169,33 +171,39 @@ def setup() -> None:
                 "empty database before trying again."
             ) from exc
 
-        try:
-            with connection.cursor() as cursor:
-                for filename in ("02_sample_data.sql", "04_boardshop_data.sql", "05_mountain_bike_data.sql"):
-                    for statement in sql_statements(filename):
-                        cursor.execute(statement)
-            connection.commit()
-        except Exception as exc:
-            connection.rollback()
-            raise RuntimeError(
-                "Sample-data loading failed and its transaction was rolled back. The schema remains "
-                "because MySQL DDL cannot be wrapped in an atomic transaction. No objects were deleted."
-            ) from exc
-
+        # Finish all auto-committing DDL before the sample/account transaction.
+        # This lets a private-file failure roll back every sample row and login.
         try:
             with connection.cursor() as cursor:
                 for statement in sql_statements("03_triggers.sql", delimiter="$$"):
                     cursor.execute(statement)
         except Exception as exc:
             raise RuntimeError(
-                "Trigger setup failed after the schema and sample data were loaded. The account "
+                "Trigger setup failed before any sample data or logins were loaded. The account "
                 "needs the CREATE ROUTINE and TRIGGER privileges (and SET_USER_ID or SUPER when "
-                "binary logging is on). Drop the database and run start.py again."
+                "binary logging is on). The schema may be partially created; choose a new empty database."
+            ) from exc
+
+        try:
+            with connection.cursor() as cursor:
+                for filename in ("02_sample_data.sql", "04_boardshop_data.sql", "05_mountain_bike_data.sql"):
+                    for statement in sql_statements(filename):
+                        cursor.execute(statement)
+            with auth_seed.seed_demo_accounts(connection, CONFIG_FILE, database) as private_credentials:
+                connection.commit()
+        except Exception as exc:
+            connection.rollback()
+            raise RuntimeError(
+                "Sample-data or private-credential setup failed and its transaction was rolled back. "
+                "The schema remains because MySQL DDL cannot be wrapped in an atomic transaction. "
+                "No objects were deleted and no existing credentials were overwritten."
             ) from exc
     finally:
         connection.close()
 
     print(f"Database created and {sum(EXPECTED_COUNTS.values())} sample rows loaded with MySQL {version}.")
+    if private_credentials is not None:
+        print(f"Initial demo sign-in details saved privately to {private_credentials.resolve()}.")
     status_report()
 
 

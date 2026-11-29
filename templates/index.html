@@ -26,7 +26,7 @@
     </div>
 
     <section class="views">
-      <h2>Look up</h2>
+      <h2>Find and manage records</h2>
       <a href="{{ url_for('admin_screen', screen='businesses') }}">Businesses</a>
       <a href="{{ url_for('admin_screen', screen='customers') }}">Customers</a>
       <a href="{{ url_for('admin_screen', screen='staff') }}">Managers &amp; employees</a>
@@ -37,11 +37,7 @@
       <a href="{{ url_for('admin_reports') }}">Reports &amp; statistics</a>
     </section>
 
-    <section class="views">
-      <h2>Edit data</h2>
-      <p class="muted">Add, change or remove records in a specific database table ({{ total_rows }} records in total).</p>
-      {% for name in base_tables %}<a href="{{ url_for('show_table', table=name) }}">{{ name|replace('_', ' ')|title }}</a>{% endfor %}
-    </section>
+
   {% else %}
     <p>Please log in</p>
   {% endif %}

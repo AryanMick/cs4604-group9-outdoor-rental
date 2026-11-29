@@ -7,6 +7,10 @@
       <p class="auth-kicker">Account profile</p>
       <h2>{{ data[1] }} {{ data[2] }}</h2>
 
+      {% for category, message in messages %}
+        <div class="auth-message {{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+
       <dl class="profile-details">
         <dt>Email</dt>
         <dd>{{ data[0] }}</dd>

@@ -6,6 +6,8 @@ venv/
 .env
 .env.*
 db_config.json
+demo_credentials*.json
+.demo_credentials_*.tmp
 .DS_Store
 
 # Local database files and logs

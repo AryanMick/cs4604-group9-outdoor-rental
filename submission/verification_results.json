@@ -1,9 +1,9 @@
 {
-  "verified_at": "2026-11-29T16:19:47.672457-05:00",
-  "database": "group9_pristine_final_20261129",
+  "verified_at": "2026-11-29T16:31:28.642030-05:00",
+  "database": "group9_rubric_pristine_20261129",
   "dbms": "MySQL 8.4.13",
   "interface_language": "Python 3 / Flask",
-  "total_rows": 403,
+  "total_rows": 384,
   "table_counts": {
     "business": 21,
     "rental_equipment": 50,
@@ -17,11 +17,11 @@
     "admin_privileges": 40,
     "cart": 0,
     "cart_item": 0,
-    "auth_account": 91
+    "auth_account": 72
   },
   "checks_passed": 47,
   "checks": [
-    "All 13 base tables have their expected counts (403 total rows)",
+    "All 13 base tables have their expected counts (384 total rows)",
     "Every base table has a primary key",
     "All 16 intended foreign keys exist",
     "All 7 intended unique constraints exist",
@@ -33,7 +33,7 @@
     "Sample reservations do not overlap for the same equipment",
     "Sample payments respect the 2026-10-21 snapshot date",
     "Every sample account email is the lowercase name plus @gmail.com",
-    "All four authentication roles have their expected sample accounts; no legacy STAFF remains",
+    "Authentication roles have 31 customers, 20 employees, 20 managers, and only the first admin; no legacy STAFF remains",
     "Duplicate primary key rejected",
     "Orphan foreign key rejected",
     "Due date before checkout rejected",
@@ -71,6 +71,6 @@
   ],
   "limits": [
     "Reservation overlap is enforced by database triggers (database/03_triggers.sql); the browser interface re-checks it before booking.",
-    "The browser interface is local; staff and admin edits go through role-checked, CSRF-protected forms, and MySQL Workbench remains available for bulk changes."
+    "All end-user database access uses the local application. Admin operations use role-checked, CSRF-protected forms; raw table routes are limited to admin diagnostics."
   ]
 }
