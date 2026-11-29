@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-29",
+  "unit_tests_passed": 114,
+  "database_checks_passed": 47,
+  "fresh_baseline_rows": 384,
+  "fresh_demo_logins": 72,
+  "fresh_roles": {
+    "customer": 31,
+    "employee": 20,
+    "manager": 20,
+    "admin": 1
+  },
+  "generated_credentials_unique": 72,
+  "private_credentials_mode": "0600",
+  "password_checks": [
+    "customer: password changes through app, blank rejected, old password fails, new password signs in, original restored, stored value is a salted hash",
+    "employee: password changes through app, blank rejected, old password fails, new password signs in, original restored, stored value is a salted hash",
+    "manager: password changes through app, blank rejected, old password fails, new password signs in, original restored, stored value is a salted hash",
+    "admin: password changes through app, blank rejected, old password fails, new password signs in, original restored, stored value is a salted hash",
+    "Application-created second administrator signs in and can access admin creation",
+    "Named manager edit rejects unsafe relationship changes and preserves original data",
+    "Named employee edit rejects unsafe relationship changes and preserves original data",
+    "Named reservation edit rejects unsafe relationship changes and preserves original data",
+    "Named admin write without CSRF rejected"
+  ],
+  "browser_roles": [
+    "customer",
+    "employee",
+    "manager",
+    "admin"
+  ],
+  "reports_by_role": {
+    "customer": 5,
+    "employee": 5,
+    "manager": 7,
+    "admin": 8
+  },
+  "additional_browser_scenarios": [
+    "Signup and automatic customer login",
+    "Logout to sign-in screen",
+    "Initial admin creates a second administrator",
+    "Named business edit saved and restored",
+    "Manager uploads JPG and creates temporary equipment",
+    "Named admin HTML confirmation deletes that temporary equipment",
+    "Rental status changed to RETURNED and restored to RESERVED"
+  ],
+  "dbms_schema_export_reimport": {
+    "base_tables": 13,
+    "views": 2,
+    "triggers": 2,
+    "foreign_keys": 16
+  },
+  "real_customer_use": "Classroom demo only; no real customer",
+  "individual_contribution_breakdown": "Omitted at user request",
+  "limits": [
+    "GitLab migration awaits an actual GitLab destination; provided repository URL is GitHub."
+  ],
+  "legacy_migration": {
+    "account_count_before": 91,
+    "account_count_after": 91,
+    "roles_after": {
+      "customer": 31,
+      "employee": 20,
+      "manager": 20,
+      "admin": 20
+    }
+  },
+  "earlier_checkout_fixture": {
+    "database": "group9_final_verification_20261129_v2",
+    "payments": [
+      31,
+      32,
+      33
+    ],
+    "reservations": [
+      41,
+      42,
+      43
+    ],
+    "total_demo_payments": "54.00"
+  },
+  "tested_commit": "d780cbb",
+  "presentation_url": "https://docs.google.com/presentation/d/1XHIUBaFEOlO0O-8n2qQHV1qGkV-TLRAWv_CZQx2QD-U/edit"
+}

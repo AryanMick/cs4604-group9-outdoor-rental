@@ -1,0 +1,22 @@
+Outdoor Equipment Rental Management System - CS4604 Group 9
+Prepared November 29, 2026
+
+Application source: https://github.com/AryanMick/cs4604-group9-outdoor-rental
+Presentation: https://docs.google.com/presentation/d/1XHIUBaFEOlO0O-8n2qQHV1qGkV-TLRAWv_CZQx2QD-U/edit
+
+Included deliverables:
+- submission/Deliverables.pdf: verification report, rubric mapping, schema and all screenshot evidence.
+- submission/Presentation.pptx: final 23-slide PowerPoint, also updated in the original Google Slides deck.
+- database/07_exported_schema.sql: actual MySQL schema-only export, successfully reimported.
+- docs/Corrected_Relational_Schema.svg: corrected relational diagram.
+- submission/screenshots/: 70 captured images, including historical diagnostic evidence labeled in the report.
+- submission/verification_results.json: 47 live MySQL checks on a pristine 384-row sample database.
+- submission/verification_summary.json: 114 unit tests, role/authentication and operation checks.
+
+Run python start.py with Python and MySQL installed. Fresh setup creates unique random demo credentials in a private demo_credentials_<database>.json beside db_config.json. These private files and database credentials are excluded from the repository and submission archive. Existing account passwords are preserved. See README.md for startup and legacy-role migration instructions.
+
+Remaining submission items:
+- GitLab migration: no GitLab project URL or namespace was supplied or configured. The supplied repository link is GitHub. A separate repository bundle preserves the complete Git history for import once the destination is available.
+- Individual contribution/work-distribution breakdown: omitted at the user's request; the rubric still lists it.
+
+Customer use: classroom demonstration only; no real customer.

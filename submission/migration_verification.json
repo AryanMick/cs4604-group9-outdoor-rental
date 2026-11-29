@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-29",
+  "migration": "database/06_migrate_legacy_staff_auth_roles.sql",
+  "database": "group9_login_check_20261106",
+  "backup_created_before_migration": true,
+  "account_count_before": 91,
+  "account_count_after": 91,
+  "roles_after": {
+    "CUSTOMER": 31,
+    "EMPLOYEE": 20,
+    "MANAGER": 20,
+    "ADMIN": 20
+  },
+  "authentication_checks_present": 2
+}
