@@ -16,7 +16,7 @@
         <label for="manager_id">Manager</label>
         <select id="manager_id" name="manager_id" required>
           <option value="">Choose...</option>
-          {% for o in managers %}<option value="{{ o.manager_id }}">{{ o.label }}</option>{% endfor %}
+          {% for o in managers %}<option value="{{ o.manager_id }}" {% if request.form.get("manager_id") == o.manager_id|string %}selected{% endif %}>{{ o.label }}</option>{% endfor %}
         </select>
         {% endif %}
 

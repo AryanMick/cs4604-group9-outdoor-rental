@@ -15,14 +15,14 @@ The database keeps track of outdoor rental businesses, equipment, customers, res
 - Equipment is referenced from RESERVATION, so one item can have many reservations over time. BusinessID was removed from RESERVATION because the equipment already identifies the business.
 - PAYMENT no longer points at a reservation. RESERVATION has a nullable payment_id, so one payment can cover several reservations (a multi-item checkout) and a reservation can exist unpaid.
 - Equipment now has a description, a rate and rate unit (HOUR or DAY), and an image path.
-- Checkout, due, and payment times are DATETIME values on a 30-minute grid. Payments keep only the last four card digits.
+- Checkout and due times are DATETIME values on a 30-minute grid; payment_date records the actual payment time and has no grid constraint. Payments keep only the last four card digits.
 - Reservation status is RESERVED, RETURNED, or CANCELLED.
 - Email addresses and passwords moved out of CUSTOMER, MANAGER, and EMPLOYEE into one AUTH_ACCOUNT table that links to exactly one person row according to its role (CUSTOMER, EMPLOYEE, MANAGER, ADMIN).
 - CART and CART_ITEM were added for the customer checkout flow. A customer has at most one cart, and an item can appear in a cart once.
 - BusinessID was removed from EMPLOYEE (found through the manager) and Man_ID was removed from DEFINES_ACCESS (found through EMPLOYEE).
 - ADMIN_PRIVILEGES has a composite key of admin_id and privilege.
 
-Assumptions: one manager per employee, and one manager per business is enough for the interface. A payment's amount is the total charged for its reservations; no per-reservation price is stored.
+Each employee has exactly one manager, and each manager belongs to exactly one business. A business may have multiple managers. A payment's amount is the total charged for its reservations; no per-reservation price is stored. Normal checkout assigns all reservations in a payment to one customer, but the database does not enforce payment ownership (see limitations below).
 
 ## Relational schema
 
@@ -63,7 +63,7 @@ CART_ITEM(cart_item_id PK, cart_id FK -> CART, equipment_id FK -> RENTAL_EQUIPME
   start_at, end_at, UQ(cart_id, equipment_id))
 ```
 
-The diagram is in [Corrected_Relational_Schema.svg](Corrected_Relational_Schema.svg) (source: `Corrected_Relational_Schema.mmd`).
+The diagram is in [Corrected_Relational_Schema.svg](Corrected_Relational_Schema.svg); [Corrected_Relational_Schema.mmd](Corrected_Relational_Schema.mmd) is the equivalent Mermaid schema. The SVG uses a Graphviz layout. A reservation may have no payment. Each AUTH_ACCOUNT has exactly one person link matching its role; the other three links are NULL. Each person can have at most one account. Nullable unique person links are conditional identifiers, not four universal candidate keys.
 
 ## Constraints and rules
 
@@ -77,17 +77,43 @@ Two triggers on RESERVATION (`database/03_triggers.sql`) enforce rules CHECK con
 
 **2NF:** Entity tables have single-column keys. DEFINES_ACCESS and ADMIN_PRIVILEGES have composite keys with no non-key attributes (privilege is part of the key), so no partial dependencies exist. CART_ITEM uses a surrogate key with a unique (cart_id, equipment_id) candidate key; its dates depend on the whole item.
 
-**3NF:** Non-key attributes depend only on the key. Business is derived from equipment (RESERVATION) or manager (EMPLOYEE), and the manager of an access grant is derived from EMPLOYEE, so none of them are duplicated. A payment's amount and date depend on the payment, not on any reservation. Credentials live in AUTH_ACCOUNT rather than being repeated across four person tables. Totals, revenue, and counts shown in the interface are computed by queries (`reports.py`) and never stored.
+**3NF:** For the listed functional dependencies, each determinant is a candidate key. Under these model assumptions, no non-key attribute depends on part of a candidate key or transitively through another non-key attribute. Business is derived from equipment (RESERVATION) or manager (EMPLOYEE), and the manager of an access grant is derived from EMPLOYEE, so none of them are duplicated. Credentials live in AUTH_ACCOUNT rather than being repeated across person tables. Report aggregates are computed by queries (`reports.py`); PAYMENT.amount is the stored amount of an individual payment.
+
+Functional dependencies (the arrow means “determines”; each entity ID determines all other attributes of its table):
+
+| Relation | Key functional dependencies |
+|---|---|
+| BUSINESS | business_id → business_name, address |
+| RENTAL_EQUIPMENT | equipment_id → equipment_type, description, rate, rate_unit, image_url, status, business_id |
+| CUSTOMER / ADMIN | respective person ID → first_name, last_name |
+| MANAGER | manager_id → first_name, last_name, business_id |
+| EMPLOYEE | employee_id → first_name, last_name, manager_id |
+| PAYMENT | payment_id → amount, payment_date, card_last4 |
+| RESERVATION | reservation_id → equipment_id, customer_id, payment_id, status, checkout_date, due_date |
+| AUTH_ACCOUNT | account_id → email, password_hash, role, customer_id, employee_id, manager_id, admin_id; email → account_id and all remaining account attributes |
+| CART | cart_id → customer_id, created_at; customer_id → cart_id, created_at |
+| CART_ITEM | cart_item_id → cart_id, equipment_id, start_at, end_at; (cart_id, equipment_id) → cart_item_id, start_at, end_at |
+| DEFINES_ACCESS | Key (admin_id, employee_id); no non-key attributes |
+| ADMIN_PRIVILEGES | Key (admin_id, privilege); no non-key attributes |
+
+The decomposition removes the transitive paths reservation_id → equipment_id → business_id and employee_id → manager_id → business_id from their respective base tables. Removing manager_id from DEFINES_ACCESS also removes its dependency on employee_id alone, a proper subset of that table's composite key. The nullable AUTH_ACCOUNT links are governed by the role/XOR CHECK, rather than treated as ordinary non-null candidate keys.
 
 **Trade-off:** Because no price is stored per reservation, revenue in the aggregate reports is estimated from the equipment's current rate and the reserved duration; the exact amount charged is available per payment. Storing a price per reservation would be the extension if historical accuracy under rate changes mattered.
 
 Views `reservation_details` and `employee_details` expose the joined data without duplicating it.
 
+## Integrity and application limits
+
+- Payment ownership is not enforced by a database constraint: direct SQL or admin edits can attach one payment to reservations of different customers. Normal customer and staff checkout assigns one customer per payment. Customer spending reports assume this normal flow and count the full payment amount; inconsistent manual assignments can therefore attribute the same full payment to multiple customers. PAYMENT has no customer_id, and payment_id does not determine customer_id across RESERVATION under the current constraints.
+- DEFINES_ACCESS and ADMIN_PRIVILEGES store access/privilege assignments. The Flask interface authorizes actions by the account's role and business scope; it does not evaluate these assignment rows as permission rules.
+- A customer's cart is reset at login and deleted on explicit logout. Closing a browser or stopping the server does not itself delete database cart rows; the next login resets them.
+- Exact historical revenue by equipment or business is unavailable after rate changes because per-reservation charged prices are not stored. This reporting limitation does not violate 3NF.
+
 ## Interface and aggregates
 
 - **Customers:** browse equipment, build a cart, check out with a card (last four digits stored), and view their rentals with a personal summary (rental count, estimated spend, status counts).
-- **Employees and managers:** see rentals for their own business, business-wide aggregates (rentals by status, estimated revenue, top equipment), and check out a customer for in-store rentals. Managers also manage their equipment and staff.
-- **Administrators:** browse every table, add, edit, and delete rows where permitted, and view system-wide aggregates (totals, revenue by business, status counts, top equipment, staff per business).
+- **Employees and managers:** see rentals for their own business, business-wide aggregates (rentals by status, estimated revenue, top equipment), and check out a customer for in-store rentals. Managers also manage their equipment and create staff accounts within their business.
+- **Administrators:** browse the 12 operational tables and two views, add, edit, and delete operational rows where permitted, create accounts through dedicated forms, and view system-wide aggregates (totals, revenue by business, status counts, top equipment, staff per business).
 
 All write actions are role-checked and protected by a CSRF token.
 

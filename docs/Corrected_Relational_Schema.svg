@@ -1,165 +1,451 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1660" viewBox="0 0 1900 1660">
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4f6680"/></marker></defs>
-<rect width="1900" height="1660" fill="#f8fafc"/>
-<style>text{font-family:Arial,sans-serif;fill:#172c42}.field{font-family:Menlo,Consolas,monospace;font-size:20px}.type{font-family:Menlo,Consolas,monospace;font-size:17px;fill:#4b6177}.title{font-size:24px;font-weight:700;fill:white}.edge{fill:none;stroke:#4f6680;stroke-width:3;marker-end:url(#arrow)}.note{font-size:20px;fill:#4b6177}</style>
-<text x="60" y="57" font-size="36" font-weight="700">Outdoor Equipment Rental Management System</text>
-<text x="60" y="99" font-size="22">CS4604 · Group 9 · Corrected relational schema · MySQL 8.4 · PK = primary key, FK = foreign key, UQ = unique</text>
-
-<path class="edge" d="M310 520 V330"/>
-<rect x="62" y="406" width="320" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="70" y="430">0..N equipment / 1 business</text>
-<path class="edge" d="M1340 270 H560"/>
-<rect x="762" y="225" width="335" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="770" y="249">0..N managers / 1 business</text>
-<path class="edge" d="M700 635 H560"/>
-<rect x="559" y="590" width="137" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="567" y="614">equipment_id</text>
-<path class="edge" d="M700 720 H630 V1065 H560"/>
-<rect x="562" y="850" width="140" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="570" y="874">customer_id</text>
-<path class="edge" d="M950 960 V805"/>
-<rect x="960" y="866" width="338" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="968" y="890">0..1 payment / 1 reservation</text>
-<path class="edge" d="M1590 520 V400"/>
-<rect x="1357" y="446" width="335" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="1365" y="470">0..N employees / 1 manager</text>
-<path class="edge" d="M1590 960 V770"/>
-<rect x="1600" y="840" width="160" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="1608" y="864">employee_id</text>
-<path class="edge" d="M1590 1110 V1330"/>
-<rect x="1600" y="1196" width="120" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="1608" y="1220">admin_id</text>
-<path class="edge" d="M1200 1405 H1340"/>
-<rect x="1202" y="1360" width="120" height="34" rx="6" fill="#f8fafc"/>
-<text class="note" x="1210" y="1384">admin_id</text>
-<rect x="60" y="150" width="500" height="180" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M70 150 H550 Q560 150 560 160 V206 H60 V160 Q60 150 70 150Z" fill="#203f5c"/>
-<text class="title" x="80" y="187">BUSINESS</text>
-<text class="field" x="78" y="238">business_id</text>
-<text class="type" text-anchor="end" x="542" y="238">INT PK</text>
-<rect x="61" y="247" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="78" y="273">business_name</text>
-<text class="type" text-anchor="end" x="542" y="273">VARCHAR(120)</text>
-<text class="field" x="78" y="308">address</text>
-<text class="type" text-anchor="end" x="542" y="308">VARCHAR(255)</text>
-<rect x="1340" y="150" width="500" height="250" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M1350 150 H1830 Q1840 150 1840 160 V206 H1340 V160 Q1340 150 1350 150Z" fill="#203f5c"/>
-<text class="title" x="1360" y="187">MANAGER</text>
-<text class="field" x="1358" y="238">manager_id</text>
-<text class="type" text-anchor="end" x="1822" y="238">INT PK</text>
-<rect x="1341" y="247" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="1358" y="273">first_name</text>
-<text class="type" text-anchor="end" x="1822" y="273">VARCHAR(80)</text>
-<text class="field" x="1358" y="308">last_name</text>
-<text class="type" text-anchor="end" x="1822" y="308">VARCHAR(80)</text>
-<rect x="1341" y="317" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="1358" y="343">email</text>
-<text class="type" text-anchor="end" x="1822" y="343">VARCHAR(254) UQ</text>
-<text class="field" x="1358" y="378">business_id</text>
-<text class="type" text-anchor="end" x="1822" y="378">INT FK</text>
-<rect x="60" y="520" width="500" height="215" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M70 520 H550 Q560 520 560 530 V576 H60 V530 Q60 520 70 520Z" fill="#203f5c"/>
-<text class="title" x="80" y="557">RENTAL_EQUIPMENT</text>
-<text class="field" x="78" y="608">equipment_id</text>
-<text class="type" text-anchor="end" x="542" y="608">INT PK</text>
-<rect x="61" y="617" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="78" y="643">equipment_type</text>
-<text class="type" text-anchor="end" x="542" y="643">VARCHAR(60)</text>
-<text class="field" x="78" y="678">status</text>
-<text class="type" text-anchor="end" x="542" y="678">VARCHAR(20)</text>
-<rect x="61" y="687" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="78" y="713">business_id</text>
-<text class="type" text-anchor="end" x="542" y="713">INT FK</text>
-<rect x="700" y="520" width="500" height="285" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M710 520 H1190 Q1200 520 1200 530 V576 H700 V530 Q700 520 710 520Z" fill="#203f5c"/>
-<text class="title" x="720" y="557">RESERVATION</text>
-<text class="field" x="718" y="608">reservation_id</text>
-<text class="type" text-anchor="end" x="1182" y="608">INT PK</text>
-<rect x="701" y="617" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="718" y="643">equipment_id</text>
-<text class="type" text-anchor="end" x="1182" y="643">INT FK</text>
-<text class="field" x="718" y="678">customer_id</text>
-<text class="type" text-anchor="end" x="1182" y="678">INT FK</text>
-<rect x="701" y="687" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="718" y="713">status</text>
-<text class="type" text-anchor="end" x="1182" y="713">VARCHAR(20)</text>
-<text class="field" x="718" y="748">checkout_date</text>
-<text class="type" text-anchor="end" x="1182" y="748">DATE</text>
-<rect x="701" y="757" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="718" y="783">due_date</text>
-<text class="type" text-anchor="end" x="1182" y="783">DATE</text>
-<rect x="1340" y="520" width="500" height="250" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M1350 520 H1830 Q1840 520 1840 530 V576 H1340 V530 Q1340 520 1350 520Z" fill="#203f5c"/>
-<text class="title" x="1360" y="557">EMPLOYEE</text>
-<text class="field" x="1358" y="608">employee_id</text>
-<text class="type" text-anchor="end" x="1822" y="608">INT PK</text>
-<rect x="1341" y="617" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="1358" y="643">first_name</text>
-<text class="type" text-anchor="end" x="1822" y="643">VARCHAR(80)</text>
-<text class="field" x="1358" y="678">last_name</text>
-<text class="type" text-anchor="end" x="1822" y="678">VARCHAR(80)</text>
-<rect x="1341" y="687" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="1358" y="713">email</text>
-<text class="type" text-anchor="end" x="1822" y="713">VARCHAR(254) UQ</text>
-<text class="field" x="1358" y="748">manager_id</text>
-<text class="type" text-anchor="end" x="1822" y="748">INT FK</text>
-<rect x="60" y="960" width="500" height="215" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M70 960 H550 Q560 960 560 970 V1016 H60 V970 Q60 960 70 960Z" fill="#203f5c"/>
-<text class="title" x="80" y="997">CUSTOMER</text>
-<text class="field" x="78" y="1048">customer_id</text>
-<text class="type" text-anchor="end" x="542" y="1048">INT PK</text>
-<rect x="61" y="1057" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="78" y="1083">first_name</text>
-<text class="type" text-anchor="end" x="542" y="1083">VARCHAR(80)</text>
-<text class="field" x="78" y="1118">last_name</text>
-<text class="type" text-anchor="end" x="542" y="1118">VARCHAR(80)</text>
-<rect x="61" y="1127" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="78" y="1153">email</text>
-<text class="type" text-anchor="end" x="542" y="1153">VARCHAR(254) UQ</text>
-<rect x="700" y="960" width="500" height="215" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M710 960 H1190 Q1200 960 1200 970 V1016 H700 V970 Q700 960 710 960Z" fill="#203f5c"/>
-<text class="title" x="720" y="997">PAYMENT</text>
-<text class="field" x="718" y="1048">payment_id</text>
-<text class="type" text-anchor="end" x="1182" y="1048">INT PK</text>
-<rect x="701" y="1057" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="718" y="1083">reservation_id</text>
-<text class="type" text-anchor="end" x="1182" y="1083">INT FK UQ</text>
-<text class="field" x="718" y="1118">amount</text>
-<text class="type" text-anchor="end" x="1182" y="1118">DECIMAL(10,2)</text>
-<rect x="701" y="1127" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="718" y="1153">payment_date</text>
-<text class="type" text-anchor="end" x="1182" y="1153">DATE</text>
-<rect x="1340" y="960" width="500" height="145" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M1350 960 H1830 Q1840 960 1840 970 V1016 H1340 V970 Q1340 960 1350 960Z" fill="#203f5c"/>
-<text class="title" x="1360" y="997">DEFINES_ACCESS</text>
-<text class="field" x="1358" y="1048">admin_id</text>
-<text class="type" text-anchor="end" x="1822" y="1048">INT PK, FK</text>
-<rect x="1341" y="1057" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="1358" y="1083">employee_id</text>
-<text class="type" text-anchor="end" x="1822" y="1083">INT PK, FK</text>
-<rect x="700" y="1330" width="500" height="145" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M710 1330 H1190 Q1200 1330 1200 1340 V1386 H700 V1340 Q700 1330 710 1330Z" fill="#203f5c"/>
-<text class="title" x="720" y="1367">ADMIN_PRIVILEGES</text>
-<text class="field" x="718" y="1418">admin_id</text>
-<text class="type" text-anchor="end" x="1182" y="1418">INT PK, FK</text>
-<rect x="701" y="1427" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="718" y="1453">privilege</text>
-<text class="type" text-anchor="end" x="1182" y="1453">VARCHAR(60) PK</text>
-<rect x="1340" y="1330" width="500" height="180" rx="10" fill="white" stroke="#bdcbd9" stroke-width="2"/>
-<path d="M1350 1330 H1830 Q1840 1330 1840 1340 V1386 H1340 V1340 Q1340 1330 1350 1330Z" fill="#203f5c"/>
-<text class="title" x="1360" y="1367">ADMIN</text>
-<text class="field" x="1358" y="1418">admin_id</text>
-<text class="type" text-anchor="end" x="1822" y="1418">INT PK</text>
-<rect x="1341" y="1427" width="498" height="35" fill="#f1f5f9"/>
-<text class="field" x="1358" y="1453">first_name</text>
-<text class="type" text-anchor="end" x="1822" y="1453">VARCHAR(80)</text>
-<text class="field" x="1358" y="1488">last_name</text>
-<text class="type" text-anchor="end" x="1822" y="1488">VARCHAR(80)</text>
-<text x="60" y="1360" class="note">Arrows: child FK → parent PK.</text>
-<text x="60" y="1400" class="note">Each child has exactly one referenced parent.</text>
-<text x="60" y="1440" class="note">Parents can have 0..N children, except</text>
-<text x="60" y="1480" class="note">RESERVATION → PAYMENT, which is 0..1.</text>
-<text x="60" y="1520" class="note">Entity primary keys use AUTO_INCREMENT.</text>
-<text x="60" y="1565" class="note">All attributes are NOT NULL. Each reservation covers one equipment item. An employee's business and access supervisor are derived through joins.</text>
-<text x="60" y="1605" class="note">Composite primary keys: DEFINES_ACCESS(admin_id, employee_id); ADMIN_PRIVILEGES(admin_id, privilege). See report for assumptions and check constraints.</text>
-</svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 16.1.0 (20260904.0139)
+ -->
+<!-- Title: schema Pages: 1 -->
+<svg width="1601pt" height="1407pt"
+ viewBox="0 0 1601 1407" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><rect width="100%" height="100%" fill="white"/>
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(32.4 1222)">
+<title>schema</title>
+<polygon fill="#ffffff" stroke="none" points="-32.4,32.4 -32.4,-1222 1568.18,-1222 1568.18,32.4 -32.4,32.4"/>
+<text xml:space="preserve" text-anchor="middle" x="278.8" y="-1171.2" font-family="Arial" font-size="16.00">Outdoor Equipment Rental Management System — Group 9</text>
+<text xml:space="preserve" text-anchor="middle" x="278.8" y="-1152" font-family="Arial" font-size="16.00">Corrected relational schema · MySQL 8.4 · 13 base tables / 16 foreign keys</text>
+<!-- BUSINESS&#45;&gt;RENTAL_EQUIPMENT -->
+<g id="edge1" class="edge">
+<title>BUSINESS&#45;&gt;RENTAL_EQUIPMENT</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M861.82,-1011.22C854.19,-994.41 845.72,-975.74 837.09,-956.72"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="868.35,-1015.91 861.06,-1019.21 860.4,-1017.76 867.68,-1014.45 868.35,-1015.91"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="865.03,-1018.29 863.38,-1014.65"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="866.69,-1012.26 859.41,-1015.57 858.75,-1014.11 866.03,-1010.81 866.69,-1012.26"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="863.38,-1014.65 861.73,-1011"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="833.8,-949.48 833.77,-940.71 831.96,-945.41 830.69,-942.62 830.69,-942.62 830.69,-942.62 831.96,-945.41 827.22,-943.68 833.8,-949.48"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="836.12" cy="-954.59" rx="3.2" ry="3.2"/>
+</g>
+<!-- BUSINESS&#45;&gt;MANAGER -->
+<g id="edge2" class="edge">
+<title>BUSINESS&#45;&gt;MANAGER</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M923.95,-1011.11C939.61,-976.61 958.8,-934.31 975.67,-897.14"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="924.66,-1019.21 917.38,-1015.91 918.04,-1014.45 925.32,-1017.76 924.66,-1019.21"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="920.69,-1018.29 922.34,-1014.65"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="926.32,-1015.57 919.03,-1012.26 919.69,-1010.81 926.98,-1014.11 926.32,-1015.57"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="922.34,-1014.65 924,-1011"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="978.76,-890.35 985.34,-884.56 980.6,-886.28 981.87,-883.49 981.87,-883.49 981.87,-883.49 980.6,-886.28 978.78,-881.58 978.76,-890.35"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="976.44" cy="-895.46" rx="3.2" ry="3.2"/>
+</g>
+<!-- RENTAL_EQUIPMENT&#45;&gt;RESERVATION -->
+<g id="edge5" class="edge">
+<title>RENTAL_EQUIPMENT&#45;&gt;RESERVATION</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M654.75,-688.06C643.34,-676.42 635.86,-668.8 635.86,-668.8 635.86,-668.8 506.92,-599.84 401.69,-543.57"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="662.55,-690.3 656.84,-695.9 655.72,-694.76 661.43,-689.16 662.55,-690.3"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="660.26,-693.67 657.45,-690.82"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="659.75,-687.44 654.04,-693.05 652.92,-691.9 658.63,-686.3 659.75,-687.44"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="657.45,-690.82 654.65,-687.96"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="394.81,-539.89 389.45,-532.94 390.87,-537.78 388.17,-536.34 388.17,-536.34 388.17,-536.34 390.87,-537.78 386.06,-539.29 394.81,-539.89"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="399.75" cy="-542.53" rx="3.2" ry="3.2"/>
+</g>
+<!-- RENTAL_EQUIPMENT&#45;&gt;CART_ITEM -->
+<g id="edge9" class="edge">
+<title>RENTAL_EQUIPMENT&#45;&gt;CART_ITEM</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M700.04,-662.31C688.58,-638.64 676.79,-614.31 665.64,-591.28"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="706.63,-666.74 699.43,-670.22 698.73,-668.78 705.93,-665.3 706.63,-666.74"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="703.38,-669.2 701.63,-665.6"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="704.88,-663.14 697.68,-666.62 696.99,-665.18 704.19,-661.7 704.88,-663.14"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="701.63,-665.6 699.89,-662"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="662.29,-584.37 662.04,-575.6 660.34,-580.35 659,-577.59 659,-577.59 659,-577.59 660.34,-580.35 655.56,-578.74 662.29,-584.37"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="664.73" cy="-589.41" rx="3.2" ry="3.2"/>
+</g>
+<!-- CUSTOMER&#45;&gt;RESERVATION -->
+<g id="edge4" class="edge">
+<title>CUSTOMER&#45;&gt;RESERVATION</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M100.97,-1010.2C114.66,-893.07 140.86,-668.8 140.86,-668.8 140.86,-668.8 158.8,-641 181.19,-606.31"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="104.11,-1017.77 96.17,-1016.84 96.35,-1015.25 104.3,-1016.18 104.11,-1017.77"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="100.05,-1018.1 100.51,-1014.13"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="104.58,-1013.8 96.63,-1012.87 96.82,-1011.28 104.76,-1012.21 104.58,-1013.8"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="100.51,-1014.13 100.98,-1010.15"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="185.37,-599.83 192.73,-595.06 187.79,-596.07 189.46,-593.5 189.46,-593.5 189.46,-593.5 187.79,-596.07 186.68,-591.15 185.37,-599.83"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="182.33" cy="-604.54" rx="3.2" ry="3.2"/>
+</g>
+<!-- CUSTOMER&#45;&gt;AUTH_ACCOUNT -->
+<g id="edge13" class="edge">
+<title>CUSTOMER&#45;&gt;AUTH_ACCOUNT</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M93.93,-1006.66C95.65,-888.62 98.86,-668.8 98.86,-668.8 98.86,-668.8 124.86,-349.2 124.86,-349.2 124.86,-349.2 549.05,-237.7 781.58,-176.58"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="97.77,-1017.36 89.77,-1017.24 89.8,-1015.64 97.79,-1015.76 97.77,-1017.36"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="93.76,-1018.1 93.82,-1014.1"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="93.88" cy="-1010.2" rx="3.2" ry="3.2"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="791.06,-169.95 793.09,-177.69 791.54,-178.09 789.51,-170.36 791.06,-169.95"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="792.85,-173.61 788.98,-174.63"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="785.21" cy="-175.62" rx="3.2" ry="3.2"/>
+</g>
+<!-- CUSTOMER&#45;&gt;CART -->
+<g id="edge7" class="edge">
+<title>CUSTOMER&#45;&gt;CART</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M192.61,-1034.15C280.57,-994.07 394.86,-942 394.86,-942 394.86,-942 423.88,-909.48 453.5,-876.29"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="187.91,-1040.69 184.59,-1033.41 186.05,-1032.75 189.37,-1040.03 187.91,-1040.69"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="185.52,-1037.38 189.16,-1035.72"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="191.55,-1039.03 188.23,-1031.75 189.69,-1031.09 193.01,-1038.37 191.55,-1039.03"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="189.16,-1035.72 192.8,-1034.06"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="457.51,-865.79 463.48,-871.11 462.41,-872.31 456.44,-866.98 457.51,-865.79"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="461.03,-867.85 458.36,-870.84"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="455.77" cy="-873.75" rx="3.2" ry="3.2"/>
+</g>
+<!-- PAYMENT&#45;&gt;RESERVATION -->
+<g id="edge6" class="edge">
+<title>PAYMENT&#45;&gt;RESERVATION</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M267.86,-716.6C267.86,-683.52 267.86,-645.06 267.86,-608.57"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="271.86,-727.34 263.86,-727.34 263.86,-725.74 271.86,-725.74 271.86,-727.34"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="267.86,-728.14 267.86,-724.14"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="267.86" cy="-720.24" rx="3.2" ry="3.2"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="267.86,-601 271.46,-593 267.86,-596.53 267.86,-593.47 267.86,-593.47 267.86,-593.47 267.86,-596.53 264.26,-593 267.86,-601"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="267.86" cy="-606.6" rx="3.2" ry="3.2"/>
+</g>
+<!-- MANAGER&#45;&gt;EMPLOYEE -->
+<g id="edge3" class="edge">
+<title>MANAGER&#45;&gt;EMPLOYEE</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M1016.86,-720.44C1016.86,-672.85 1016.86,-613.24 1016.86,-564.33"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1020.86,-727.34 1012.86,-727.34 1012.86,-725.74 1020.86,-725.74 1020.86,-727.34"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1016.86,-728.14 1016.86,-724.14"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1020.86,-723.34 1012.86,-723.34 1012.86,-721.74 1020.86,-721.74 1020.86,-723.34"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1016.86,-724.14 1016.86,-720.14"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1016.86,-556.66 1020.46,-548.66 1016.86,-552.19 1016.86,-549.13 1016.86,-549.13 1016.86,-549.13 1016.86,-552.19 1013.26,-548.66 1016.86,-556.66"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="1016.86" cy="-562.27" rx="3.2" ry="3.2"/>
+</g>
+<!-- MANAGER&#45;&gt;AUTH_ACCOUNT -->
+<g id="edge15" class="edge">
+<title>MANAGER&#45;&gt;AUTH_ACCOUNT</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M968.65,-717.95C936.04,-659.46 898.86,-592.8 898.86,-592.8 898.86,-592.8 898.86,-349.2 898.86,-349.2 898.86,-349.2 903.04,-320.66 908.33,-284.54"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="977.36,-725.36 970.38,-729.26 969.6,-727.86 976.59,-723.96 977.36,-725.36"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="974.26,-728.01 972.31,-724.51"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="970.41" cy="-721.11" rx="3.2" ry="3.2"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="905.94,-273.32 913.85,-274.48 913.62,-276.06 905.7,-274.9 905.94,-273.32"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="910.01,-273.11 909.43,-277.06"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="908.86" cy="-280.92" rx="3.2" ry="3.2"/>
+</g>
+<!-- EMPLOYEE&#45;&gt;DEFINES_ACCESS -->
+<g id="edge11" class="edge">
+<title>EMPLOYEE&#45;&gt;DEFINES_ACCESS</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M1071.9,-387.22C1110.99,-328.43 1162.58,-250.83 1197.8,-197.86"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1071.34,-395.29 1064.68,-390.86 1065.56,-389.53 1072.22,-393.96 1071.34,-395.29"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1067.56,-393.74 1069.78,-390.41"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1073.55,-391.96 1066.89,-387.53 1067.78,-386.2 1074.44,-390.63 1073.55,-391.96"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1069.78,-390.41 1071.99,-387.08"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1202.14,-191.33 1209.57,-186.66 1204.61,-187.61 1206.31,-185.06 1206.31,-185.06 1206.31,-185.06 1204.61,-187.61 1203.57,-182.67 1202.14,-191.33"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="1199.04" cy="-196" rx="3.2" ry="3.2"/>
+</g>
+<!-- EMPLOYEE&#45;&gt;AUTH_ACCOUNT -->
+<g id="edge14" class="edge">
+<title>EMPLOYEE&#45;&gt;AUTH_ACCOUNT</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M993.99,-382.61C986.12,-352.55 977.08,-318 968.31,-284.51"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1000.57,-391.95 992.83,-393.98 992.42,-392.43 1000.16,-390.41 1000.57,-391.95"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="996.9,-393.74 995.89,-389.87"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="994.9" cy="-386.1" rx="3.2" ry="3.2"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="961.69,-274.99 969.42,-272.96 969.83,-274.51 962.09,-276.53 961.69,-274.99"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="965.35,-273.2 966.37,-277.07"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="967.35" cy="-280.84" rx="3.2" ry="3.2"/>
+</g>
+<!-- ADMIN&#45;&gt;DEFINES_ACCESS -->
+<g id="edge10" class="edge">
+<title>ADMIN&#45;&gt;DEFINES_ACCESS</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M1273.99,-1010.22C1266.69,-833.82 1247.49,-370.12 1240.47,-200.72"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1278.28,-1017.19 1270.29,-1017.52 1270.22,-1015.92 1278.21,-1015.59 1278.28,-1017.19"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1274.32,-1018.16 1274.15,-1014.16"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1278.12,-1013.19 1270.12,-1013.53 1270.06,-1011.93 1278.05,-1011.6 1278.12,-1013.19"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1274.15,-1014.16 1273.99,-1010.16"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1240.15,-192.8 1243.41,-184.65 1239.96,-188.33 1239.83,-185.27 1239.83,-185.27 1239.83,-185.27 1239.96,-188.33 1236.22,-184.95 1240.15,-192.8"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="1240.38" cy="-198.4" rx="3.2" ry="3.2"/>
+</g>
+<!-- ADMIN&#45;&gt;ADMIN_PRIVILEGES -->
+<g id="edge12" class="edge">
+<title>ADMIN&#45;&gt;ADMIN_PRIVILEGES</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M1295.6,-1010.6C1328,-891.29 1394,-648.25 1425.03,-533.98"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1297.58,-1018.55 1289.86,-1016.46 1290.28,-1014.91 1298,-1017.01 1297.58,-1018.55"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1293.51,-1018.28 1294.56,-1014.42"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1298.63,-1014.69 1290.91,-1012.6 1291.33,-1011.05 1299.05,-1013.15 1298.63,-1014.69"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1294.56,-1014.42 1295.61,-1010.56"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1427.04,-526.59 1432.61,-519.81 1428.21,-522.28 1429.01,-519.32 1429.01,-519.32 1429.01,-519.32 1428.21,-522.28 1425.66,-517.92 1427.04,-526.59"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="1425.57" cy="-532" rx="3.2" ry="3.2"/>
+</g>
+<!-- ADMIN&#45;&gt;AUTH_ACCOUNT -->
+<g id="edge16" class="edge">
+<title>ADMIN&#45;&gt;AUTH_ACCOUNT</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M1262.06,-1006.84C1255.33,-973.81 1248.86,-942 1248.86,-942 1248.86,-942 1134.86,-349.2 1134.86,-349.2 1134.86,-349.2 1105.51,-318.91 1069.03,-281.25"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1268.1,-1016.46 1260.26,-1018.06 1259.94,-1016.49 1267.78,-1014.89 1268.1,-1016.46"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1264.34,-1018.04 1263.54,-1014.12"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="1262.76" cy="-1010.3" rx="3.2" ry="3.2"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="1058.83,-276.46 1064.57,-270.9 1065.68,-272.05 1059.94,-277.61 1058.83,-276.46"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="1061.14,-273.11 1063.92,-275.98"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="1066.64" cy="-278.78" rx="3.2" ry="3.2"/>
+</g>
+<!-- CART&#45;&gt;CART_ITEM -->
+<g id="edge8" class="edge">
+<title>CART&#45;&gt;CART_ITEM</title>
+<path fill="none" stroke="#718095" stroke-width="1.4" d="M534.92,-735.54C546.35,-694.26 561.19,-640.61 574.51,-592.51"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="536.91,-743.34 529.2,-741.21 529.63,-739.67 537.34,-741.8 536.91,-743.34"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="532.84,-743.05 533.91,-739.19"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="537.98,-739.49 530.27,-737.35 530.69,-735.81 538.41,-737.94 537.98,-739.49"/>
+<polyline fill="none" stroke="#718095" stroke-width="1.4" points="533.91,-739.19 534.98,-735.34"/>
+<polygon fill="#718095" stroke="#718095" stroke-width="1.4" points="576.61,-584.93 582.21,-578.18 577.8,-580.62 578.61,-577.67 578.61,-577.67 578.61,-577.67 577.8,-580.62 575.27,-576.26 576.61,-584.93"/>
+<ellipse fill="none" stroke="#718095" stroke-width="1.4" cx="575.11" cy="-590.33" rx="3.2" ry="3.2"/>
+</g>
+<!-- BUSINESS -->
+<g id="node1" class="node">
+<title>BUSINESS</title>
+<polygon fill="none" stroke="#cbd5df" points="786.82,-1018 786.82,-1143.2 998.91,-1143.2 998.91,-1018 786.82,-1018"/>
+<polygon fill="#215575" stroke="none" points="787.82,-1107.8 787.82,-1142.2 997.91,-1142.2 997.91,-1107.8 787.82,-1107.8"/>
+<text xml:space="preserve" text-anchor="start" x="794.82" y="-1120.9" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">BUSINESS</text>
+<text xml:space="preserve" text-anchor="start" x="794.82" y="-1087.8" font-family="Arial" font-size="13.00">business_id</text>
+<text xml:space="preserve" text-anchor="start" x="899.87" y="-1088.6" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="976.23" y="-1088.6" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="794.82" y="-1058.2" font-family="Arial" font-size="13.00">business_name</text>
+<text xml:space="preserve" text-anchor="start" x="899.87" y="-1059" font-family="Arial" font-size="11.00" fill="#586778">varchar(120)</text>
+<text xml:space="preserve" text-anchor="start" x="976.23" y="-1059" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="794.82" y="-1028.6" font-family="Arial" font-size="13.00">address</text>
+<text xml:space="preserve" text-anchor="start" x="899.87" y="-1029.4" font-family="Arial" font-size="11.00" fill="#586778">varchar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="976.23" y="-1029.4" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+</g>
+<!-- RENTAL_EQUIPMENT -->
+<g id="node2" class="node">
+<title>RENTAL_EQUIPMENT</title>
+<polygon fill="none" stroke="#cbd5df" points="659.95,-668.8 659.95,-942 877.77,-942 877.77,-668.8 659.95,-668.8"/>
+<polygon fill="#215575" stroke="none" points="660.95,-906.6 660.95,-941 876.77,-941 876.77,-906.6 660.95,-906.6"/>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-919.7" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">RENTAL_EQUIPMENT</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-886.6" font-family="Arial" font-size="13.00">equipment_id</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-887.4" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-887.4" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-857" font-family="Arial" font-size="13.00">equipment_type</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-857.8" font-family="Arial" font-size="11.00" fill="#586778">varchar(60)</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-857.8" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-827.4" font-family="Arial" font-size="13.00">description</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-828.2" font-family="Arial" font-size="11.00" fill="#586778">varchar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-828.2" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-797.8" font-family="Arial" font-size="13.00">rate</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-798.6" font-family="Arial" font-size="11.00" fill="#586778">decimal(10,2)</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-798.6" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-768.2" font-family="Arial" font-size="13.00">rate_unit</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-769" font-family="Arial" font-size="11.00" fill="#586778">varchar(10)</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-769" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-738.6" font-family="Arial" font-size="13.00">image_url</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-739.4" font-family="Arial" font-size="11.00" fill="#586778">varchar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-739.4" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-709" font-family="Arial" font-size="13.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-709.8" font-family="Arial" font-size="11.00" fill="#586778">varchar(20)</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-709.8" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="667.95" y="-679.4" font-family="Arial" font-size="13.00">business_id</text>
+<text xml:space="preserve" text-anchor="start" x="774.46" y="-680.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="855.1" y="-680.2" font-family="Arial" font-size="11.00" fill="#586778">FK</text>
+</g>
+<!-- CUSTOMER -->
+<g id="node3" class="node">
+<title>CUSTOMER</title>
+<polygon fill="none" stroke="#cbd5df" points="0,-1018 0,-1143.2 185.72,-1143.2 185.72,-1018 0,-1018"/>
+<polygon fill="#465b83" stroke="none" points="1,-1107.8 1,-1142.2 184.72,-1142.2 184.72,-1107.8 1,-1107.8"/>
+<text xml:space="preserve" text-anchor="start" x="8" y="-1120.9" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">CUSTOMER</text>
+<text xml:space="preserve" text-anchor="start" x="8" y="-1087.8" font-family="Arial" font-size="13.00">customer_id</text>
+<text xml:space="preserve" text-anchor="start" x="92.81" y="-1088.6" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="163.05" y="-1088.6" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="8" y="-1058.2" font-family="Arial" font-size="13.00">first_name</text>
+<text xml:space="preserve" text-anchor="start" x="92.81" y="-1059" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="163.05" y="-1059" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="8" y="-1028.6" font-family="Arial" font-size="13.00">last_name</text>
+<text xml:space="preserve" text-anchor="start" x="92.81" y="-1029.4" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="163.05" y="-1029.4" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+</g>
+<!-- PAYMENT -->
+<g id="node4" class="node">
+<title>PAYMENT</title>
+<polygon fill="none" stroke="#cbd5df" points="164.01,-728 164.01,-882.8 371.71,-882.8 371.71,-728 164.01,-728"/>
+<polygon fill="#215575" stroke="none" points="165.01,-847.4 165.01,-881.8 370.71,-881.8 370.71,-847.4 165.01,-847.4"/>
+<text xml:space="preserve" text-anchor="start" x="172.01" y="-860.5" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">PAYMENT</text>
+<text xml:space="preserve" text-anchor="start" x="172.01" y="-827.4" font-family="Arial" font-size="13.00">payment_id</text>
+<text xml:space="preserve" text-anchor="start" x="268.4" y="-828.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="349.04" y="-828.2" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="172.01" y="-797.8" font-family="Arial" font-size="13.00">amount</text>
+<text xml:space="preserve" text-anchor="start" x="268.4" y="-798.6" font-family="Arial" font-size="11.00" fill="#586778">decimal(10,2)</text>
+<text xml:space="preserve" text-anchor="start" x="349.04" y="-798.6" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="172.01" y="-768.2" font-family="Arial" font-size="13.00">payment_date</text>
+<text xml:space="preserve" text-anchor="start" x="268.4" y="-769" font-family="Arial" font-size="11.00" fill="#586778">datetime</text>
+<text xml:space="preserve" text-anchor="start" x="349.04" y="-769" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="172.01" y="-738.6" font-family="Arial" font-size="13.00">card_last4</text>
+<text xml:space="preserve" text-anchor="start" x="268.4" y="-739.4" font-family="Arial" font-size="11.00" fill="#586778">char(4)</text>
+<text xml:space="preserve" text-anchor="start" x="349.04" y="-739.4" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+</g>
+<!-- RESERVATION -->
+<g id="node5" class="node">
+<title>RESERVATION</title>
+<polygon fill="none" stroke="#cbd5df" points="148.26,-349.2 148.26,-592.8 387.47,-592.8 387.47,-349.2 148.26,-349.2"/>
+<polygon fill="#215575" stroke="none" points="149.26,-557.4 149.26,-591.8 386.47,-591.8 386.47,-557.4 149.26,-557.4"/>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-570.5" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">RESERVATION</text>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-537.4" font-family="Arial" font-size="13.00">reservation_id</text>
+<text xml:space="preserve" text-anchor="start" x="254.82" y="-538.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="325.06" y="-538.2" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-507.8" font-family="Arial" font-size="13.00">equipment_id</text>
+<text xml:space="preserve" text-anchor="start" x="254.82" y="-508.6" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="325.06" y="-508.6" font-family="Arial" font-size="11.00" fill="#586778">FK</text>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-478.2" font-family="Arial" font-size="13.00">customer_id</text>
+<text xml:space="preserve" text-anchor="start" x="254.82" y="-479" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="325.06" y="-479" font-family="Arial" font-size="11.00" fill="#586778">FK</text>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-448.6" font-family="Arial" font-size="13.00">payment_id</text>
+<text xml:space="preserve" text-anchor="start" x="254.82" y="-449.4" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="325.06" y="-449.4" font-family="Arial" font-size="11.00" fill="#586778">FK · NULL</text>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-419" font-family="Arial" font-size="13.00">status</text>
+<text xml:space="preserve" text-anchor="start" x="254.82" y="-419.8" font-family="Arial" font-size="11.00" fill="#586778">varchar(20)</text>
+<text xml:space="preserve" text-anchor="start" x="325.06" y="-419.8" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-389.4" font-family="Arial" font-size="13.00">checkout_date</text>
+<text xml:space="preserve" text-anchor="start" x="254.82" y="-390.2" font-family="Arial" font-size="11.00" fill="#586778">datetime</text>
+<text xml:space="preserve" text-anchor="start" x="325.06" y="-390.2" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="156.26" y="-359.8" font-family="Arial" font-size="13.00">due_date</text>
+<text xml:space="preserve" text-anchor="start" x="254.82" y="-360.6" font-family="Arial" font-size="11.00" fill="#586778">datetime</text>
+<text xml:space="preserve" text-anchor="start" x="325.06" y="-360.6" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+</g>
+<!-- MANAGER -->
+<g id="node6" class="node">
+<title>MANAGER</title>
+<polygon fill="none" stroke="#cbd5df" points="925.08,-728 925.08,-882.8 1108.65,-882.8 1108.65,-728 925.08,-728"/>
+<polygon fill="#465b83" stroke="none" points="926.08,-847.4 926.08,-881.8 1107.65,-881.8 1107.65,-847.4 926.08,-847.4"/>
+<text xml:space="preserve" text-anchor="start" x="933.08" y="-860.5" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">MANAGER</text>
+<text xml:space="preserve" text-anchor="start" x="933.08" y="-827.4" font-family="Arial" font-size="13.00">manager_id</text>
+<text xml:space="preserve" text-anchor="start" x="1015.73" y="-828.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1085.97" y="-828.2" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="933.08" y="-797.8" font-family="Arial" font-size="13.00">first_name</text>
+<text xml:space="preserve" text-anchor="start" x="1015.73" y="-798.6" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="1085.97" y="-798.6" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="933.08" y="-768.2" font-family="Arial" font-size="13.00">last_name</text>
+<text xml:space="preserve" text-anchor="start" x="1015.73" y="-769" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="1085.97" y="-769" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="933.08" y="-738.6" font-family="Arial" font-size="13.00">business_id</text>
+<text xml:space="preserve" text-anchor="start" x="1015.73" y="-739.4" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1085.97" y="-739.4" font-family="Arial" font-size="11.00" fill="#586778">FK</text>
+</g>
+<!-- EMPLOYEE -->
+<g id="node7" class="node">
+<title>EMPLOYEE</title>
+<polygon fill="none" stroke="#cbd5df" points="922.55,-393.6 922.55,-548.4 1111.18,-548.4 1111.18,-393.6 922.55,-393.6"/>
+<polygon fill="#465b83" stroke="none" points="923.55,-513 923.55,-547.4 1110.18,-547.4 1110.18,-513 923.55,-513"/>
+<text xml:space="preserve" text-anchor="start" x="930.55" y="-526.1" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">EMPLOYEE</text>
+<text xml:space="preserve" text-anchor="start" x="930.55" y="-493" font-family="Arial" font-size="13.00">employee_id</text>
+<text xml:space="preserve" text-anchor="start" x="1018.26" y="-493.8" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1088.5" y="-493.8" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="930.55" y="-463.4" font-family="Arial" font-size="13.00">first_name</text>
+<text xml:space="preserve" text-anchor="start" x="1018.26" y="-464.2" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="1088.5" y="-464.2" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="930.55" y="-433.8" font-family="Arial" font-size="13.00">last_name</text>
+<text xml:space="preserve" text-anchor="start" x="1018.26" y="-434.6" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="1088.5" y="-434.6" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="930.55" y="-404.2" font-family="Arial" font-size="13.00">manager_id</text>
+<text xml:space="preserve" text-anchor="start" x="1018.26" y="-405" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1088.5" y="-405" font-family="Arial" font-size="11.00" fill="#586778">FK</text>
+</g>
+<!-- ADMIN -->
+<g id="node8" class="node">
+<title>ADMIN</title>
+<polygon fill="none" stroke="#cbd5df" points="1189.06,-1018 1189.06,-1143.2 1364.66,-1143.2 1364.66,-1018 1189.06,-1018"/>
+<polygon fill="#465b83" stroke="none" points="1190.06,-1107.8 1190.06,-1142.2 1363.66,-1142.2 1363.66,-1107.8 1190.06,-1107.8"/>
+<text xml:space="preserve" text-anchor="start" x="1197.06" y="-1120.9" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">ADMIN</text>
+<text xml:space="preserve" text-anchor="start" x="1197.06" y="-1087.8" font-family="Arial" font-size="13.00">admin_id</text>
+<text xml:space="preserve" text-anchor="start" x="1271.75" y="-1088.6" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1341.99" y="-1088.6" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="1197.06" y="-1058.2" font-family="Arial" font-size="13.00">first_name</text>
+<text xml:space="preserve" text-anchor="start" x="1271.75" y="-1059" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="1341.99" y="-1059" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="1197.06" y="-1028.6" font-family="Arial" font-size="13.00">last_name</text>
+<text xml:space="preserve" text-anchor="start" x="1271.75" y="-1029.4" font-family="Arial" font-size="11.00" fill="#586778">varchar(80)</text>
+<text xml:space="preserve" text-anchor="start" x="1341.99" y="-1029.4" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+</g>
+<!-- DEFINES_ACCESS -->
+<g id="node9" class="node">
+<title>DEFINES_ACCESS</title>
+<polygon fill="none" stroke="#cbd5df" points="1152.87,-88.8 1152.87,-184.4 1322.85,-184.4 1322.85,-88.8 1152.87,-88.8"/>
+<polygon fill="#77613c" stroke="none" points="1153.87,-149 1153.87,-183.4 1321.85,-183.4 1321.85,-149 1153.87,-149"/>
+<text xml:space="preserve" text-anchor="start" x="1160.87" y="-162.1" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">DEFINES_ACCESS</text>
+<text xml:space="preserve" text-anchor="start" x="1160.87" y="-129" font-family="Arial" font-size="13.00">admin_id</text>
+<text xml:space="preserve" text-anchor="start" x="1250.52" y="-129.8" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1278.07" y="-129.8" font-family="Arial" font-size="11.00" fill="#586778">PK, FK</text>
+<text xml:space="preserve" text-anchor="start" x="1160.87" y="-99.4" font-family="Arial" font-size="13.00">employee_id</text>
+<text xml:space="preserve" text-anchor="start" x="1250.52" y="-100.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1278.07" y="-100.2" font-family="Arial" font-size="11.00" fill="#586778">PK, FK</text>
+</g>
+<!-- ADMIN_PRIVILEGES -->
+<g id="node10" class="node">
+<title>ADMIN_PRIVILEGES</title>
+<polygon fill="none" stroke="#cbd5df" points="1347.94,-423.2 1347.94,-518.8 1535.78,-518.8 1535.78,-423.2 1347.94,-423.2"/>
+<polygon fill="#77613c" stroke="none" points="1348.94,-483.4 1348.94,-517.8 1534.78,-517.8 1534.78,-483.4 1348.94,-483.4"/>
+<text xml:space="preserve" text-anchor="start" x="1355.94" y="-496.5" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">ADMIN_PRIVILEGES</text>
+<text xml:space="preserve" text-anchor="start" x="1355.94" y="-463.4" font-family="Arial" font-size="13.00">admin_id</text>
+<text xml:space="preserve" text-anchor="start" x="1422.7" y="-464.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="1492.94" y="-464.2" font-family="Arial" font-size="11.00" fill="#586778">PK, FK</text>
+<text xml:space="preserve" text-anchor="start" x="1355.94" y="-433.8" font-family="Arial" font-size="13.00">privilege</text>
+<text xml:space="preserve" text-anchor="start" x="1422.7" y="-434.6" font-family="Arial" font-size="11.00" fill="#586778">varchar(60)</text>
+<text xml:space="preserve" text-anchor="start" x="1492.94" y="-434.6" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+</g>
+<!-- AUTH_ACCOUNT -->
+<g id="node11" class="node">
+<title>AUTH_ACCOUNT</title>
+<polygon fill="none" stroke="#cbd5df" points="792.65,0 792.65,-273.2 1067.08,-273.2 1067.08,0 792.65,0"/>
+<polygon fill="#465b83" stroke="none" points="793.65,-237.8 793.65,-272.2 1066.08,-272.2 1066.08,-237.8 793.65,-237.8"/>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-250.9" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">AUTH_ACCOUNT</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-217.8" font-family="Arial" font-size="13.00">account_id</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-218.6" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-218.6" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-188.2" font-family="Arial" font-size="13.00">email</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-189" font-family="Arial" font-size="11.00" fill="#586778">varchar(254)</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-189" font-family="Arial" font-size="11.00" fill="#586778">UQ</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-158.6" font-family="Arial" font-size="13.00">password_hash</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-159.4" font-family="Arial" font-size="11.00" fill="#586778">varchar(255)</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-159.4" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-129" font-family="Arial" font-size="13.00">role</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-129.8" font-family="Arial" font-size="11.00" fill="#586778">varchar(20)</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-129.8" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-99.4" font-family="Arial" font-size="13.00">customer_id</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-100.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-100.2" font-family="Arial" font-size="11.00" fill="#586778">FK, UQ · NULL</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-69.8" font-family="Arial" font-size="13.00">employee_id</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-70.6" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-70.6" font-family="Arial" font-size="11.00" fill="#586778">FK, UQ · NULL</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-40.2" font-family="Arial" font-size="13.00">manager_id</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-41" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-41" font-family="Arial" font-size="11.00" fill="#586778">FK, UQ · NULL</text>
+<text xml:space="preserve" text-anchor="start" x="800.65" y="-10.6" font-family="Arial" font-size="13.00">admin_id</text>
+<text xml:space="preserve" text-anchor="start" x="905.7" y="-11.4" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="982.06" y="-11.4" font-family="Arial" font-size="11.00" fill="#586778">FK, UQ · NULL</text>
+</g>
+<!-- CART -->
+<g id="node12" class="node">
+<title>CART</title>
+<polygon fill="none" stroke="#cbd5df" points="419.03,-742.8 419.03,-868 612.69,-868 612.69,-742.8 419.03,-742.8"/>
+<polygon fill="#326755" stroke="none" points="420.03,-832.6 420.03,-867 611.69,-867 611.69,-832.6 420.03,-832.6"/>
+<text xml:space="preserve" text-anchor="start" x="427.03" y="-845.7" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">CART</text>
+<text xml:space="preserve" text-anchor="start" x="427.03" y="-812.6" font-family="Arial" font-size="13.00">cart_id</text>
+<text xml:space="preserve" text-anchor="start" x="511.84" y="-813.4" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="568.03" y="-813.4" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="427.03" y="-783" font-family="Arial" font-size="13.00">customer_id</text>
+<text xml:space="preserve" text-anchor="start" x="511.84" y="-783.8" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="568.03" y="-783.8" font-family="Arial" font-size="11.00" fill="#586778">FK, UQ</text>
+<text xml:space="preserve" text-anchor="start" x="427.03" y="-753.4" font-family="Arial" font-size="13.00">created_at</text>
+<text xml:space="preserve" text-anchor="start" x="511.84" y="-754.2" font-family="Arial" font-size="11.00" fill="#586778">datetime</text>
+<text xml:space="preserve" text-anchor="start" x="568.03" y="-754.2" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+</g>
+<!-- CART_ITEM -->
+<g id="node13" class="node">
+<title>CART_ITEM</title>
+<polygon fill="none" stroke="#cbd5df" points="518.4,-365.2 518.4,-576.8 697.32,-576.8 697.32,-365.2 518.4,-365.2"/>
+<polygon fill="#326755" stroke="none" points="519.4,-541.4 519.4,-575.8 696.32,-575.8 696.32,-541.4 519.4,-541.4"/>
+<text xml:space="preserve" text-anchor="start" x="526.4" y="-554.5" font-family="Arial" font-weight="bold" font-size="17.00" fill="white">CART_ITEM</text>
+<text xml:space="preserve" text-anchor="start" x="526.4" y="-521.4" font-family="Arial" font-size="13.00">cart_item_id</text>
+<text xml:space="preserve" text-anchor="start" x="618.46" y="-522.2" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="674.65" y="-522.2" font-family="Arial" font-size="11.00" fill="#586778">PK</text>
+<text xml:space="preserve" text-anchor="start" x="526.4" y="-491.8" font-family="Arial" font-size="13.00">cart_id</text>
+<text xml:space="preserve" text-anchor="start" x="618.46" y="-492.6" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="674.65" y="-492.6" font-family="Arial" font-size="11.00" fill="#586778">FK</text>
+<text xml:space="preserve" text-anchor="start" x="526.4" y="-462.2" font-family="Arial" font-size="13.00">equipment_id</text>
+<text xml:space="preserve" text-anchor="start" x="618.46" y="-463" font-family="Arial" font-size="11.00" fill="#586778">int</text>
+<text xml:space="preserve" text-anchor="start" x="674.65" y="-463" font-family="Arial" font-size="11.00" fill="#586778">FK</text>
+<text xml:space="preserve" text-anchor="start" x="526.4" y="-432.6" font-family="Arial" font-size="13.00">start_at</text>
+<text xml:space="preserve" text-anchor="start" x="618.46" y="-433.4" font-family="Arial" font-size="11.00" fill="#586778">datetime</text>
+<text xml:space="preserve" text-anchor="start" x="674.65" y="-433.4" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="526.4" y="-403" font-family="Arial" font-size="13.00">end_at</text>
+<text xml:space="preserve" text-anchor="start" x="618.46" y="-403.8" font-family="Arial" font-size="11.00" fill="#586778">datetime</text>
+<text xml:space="preserve" text-anchor="start" x="674.65" y="-403.8" font-family="Arial" font-size="11.00" fill="#586778">—</text>
+<text xml:space="preserve" text-anchor="start" x="526.4" y="-375.4" font-family="Arial" font-size="11.00" fill="#326755">UQ (cart_id, equipment_id)</text>
+</g>
+</g>
+<rect x="16" y="1254" width="1569" height="143" rx="6" fill="#f1f5f9"/><text x="29" y="1279" font-family="Arial,sans-serif" font-size="13" fill="#334155">KEY: PK primary key · FK foreign key · UQ unique · NULL optional · Crow’s foot = many; circle = optional (0); bar = one (1)</text><text x="29" y="1301" font-family="Arial,sans-serif" font-size="13" fill="#334155">AUTH_ACCOUNT XOR: exactly one non-NULL person FK matches role (CUSTOMER / EMPLOYEE / MANAGER / ADMIN); the other three are NULL.</text><text x="29" y="1323" font-family="Arial,sans-serif" font-size="13" fill="#334155">Each person FK is individually UNIQUE. A person may have no account. An unpaid reservation has no payment; a payment can cover several reservations.</text><text x="29" y="1345" font-family="Arial,sans-serif" font-size="13" fill="#334155">Reservation / cart windows: end &gt; start; 30-minute grid. RESERVED rows: AVAILABLE equipment, no overlaps, whole 24-hour days for DAY rates.</text><text x="29" y="1367" font-family="Arial,sans-serif" font-size="13" fill="#334155">PAYMENT has no enforced customer ownership. Access/privilege rows are stored assignments; Flask authorizes by login role and business scope.</text><text x="29" y="1389" font-family="Arial,sans-serif" font-size="13" fill="#334155">Views reservation_details and employee_details are derived and are not base tables. Mermaid source: Corrected_Relational_Schema.mmd</text></svg>

@@ -25,13 +25,13 @@ Stop with **Ctrl+C** and run the same command next time
 
 ## Use it
 
-- **Login** uses the email and password in `auth_account`; registration is not available yet. Roles are customer, employee, manager, and admin
+- **Login** uses the email and password in `auth_account`; customers can create an account with **Register**. Roles are customer, employee, manager, and admin
 - Sample customer login: `alexcarter@gmail.com` with password `password`
 - Customers choose a business, add equipment to their own cart, and complete the practice checkout
 - On a business page, choose **Sort by** and click **Apply** to order equipment by name or listed rate
 - On the business selection page, search by equipment type, description, or business name. Equipment matches link to the matching items at that business; availability is checked when choosing rental dates.
 - **Employees and managers** get a dashboard with tabs: **Rentals** (reservations for their own business), **Business data** (aggregates: rentals by status, estimated revenue, top equipment) and **Customer checkout** (book a rental for a walk-in customer; a demonstration card payment, last 4 digits saved). Managers also manage equipment and staff.
-- **Admins** see system-wide aggregates (totals, revenue by business, status counts, top equipment, staff per business) on the home page, and can browse, add, edit, and delete records in every table
+- **Admins** see system-wide aggregates (totals, revenue by business, status counts, top equipment, staff per business) on the home page, and can browse, add, edit, and delete records in the 12 operational tables. Credential accounts use the dedicated registration and account-creation forms
 - **Customers** see a personal rental summary at the top of **My Rentals**
 - To add a row as an admin, click **Add record**, fill in the required fields, then **Insert record**
 - To change a row, click **Edit** beside it, change the fields, then **Save changes**. Primary-key columns cannot be edited and blank fields are saved as NULL.
@@ -48,9 +48,12 @@ Stop with **Ctrl+C** and run the same command next time
 The new login needs the `auth_account` table
 If your database was created before that change, set a new database name in `db_config.json` and run `python start.py`
 Setup fills the new database and keeps the old one
+
+If your existing `auth_account` table uses the legacy `STAFF` role for employees and managers, **back up the database first**. Inspect its checks with `SHOW CREATE TABLE auth_account;`. Run `database/06_migrate_legacy_staff_auth_roles.sql` in MySQL Workbench only when the legacy `auth_role_valid` and `auth_role_link_valid` checks are present and permit `STAFF`. The script drops those checks, converts STAFF accounts using their employee/manager link, and restores the four-role checks. It preserves account rows and IDs. Do not run it on a fresh or already migrated schema; it is a one-time legacy migration, not a reset or general repair script. Confirm the account count and test employee and manager logins after migrating.
+
 The MySQL account needs permission to create the database, triggers, and routines
 
-Equipment images for customer browsing and cart review live in `static/img/`; `image_url` stores a path relative to that folder. If an image file is missing, those pages use the bundled `img/placeholder.svg` fallback. My Rentals keeps its existing local-image check and placeholder fallback.
+Equipment images for customer browsing and cart review live in `static/img/`; `image_url` stores a path relative to `static/` (for example, `img/mountainBike.jpg`). If an image file is missing, those pages use the bundled `img/placeholder.svg` fallback. My Rentals keeps its existing local-image check and placeholder fallback.
 
 For an existing database, run `python update_equipment_images.py` from the project folder after pulling the image update. The script uses the connection settings in `db_config.json`, changes only equipment still using the default `img/placeholder.jpg` path, and preserves all other data and custom image paths. It is safe to run more than once; database reinitialization is not needed.
 
@@ -96,3 +99,8 @@ Keep `db_config.json` and `.venv` on your computer only
 
 Every user type has at least five labelled statistical reports (customer: My statistics on My Rentals; employee and manager: Business data tab; admin: Reports & statistics). Together they use COUNT, SUM, AVG, MIN and MAX. The admin home is task-oriented (add business/manager/employee/admin, look up records by name, reports); raw table editing is under Edit data.
 
+## Schema and reporting limits
+
+The [normalized schema report](docs/Normalized_Schema_Report.md) explains the 13 base tables, keys, functional dependencies, and constraints; the [schema diagram](docs/Corrected_Relational_Schema.svg) shows the relationships. Each login account references exactly one customer, employee, manager, or administrator according to its role. A business can have several managers.
+
+Customer and staff checkout create one payment for one customer's reservations. The database does not prevent manual assignments of one payment to several customers; spending reports assume the normal checkout flow and count the full payment for each associated customer. Per-item historical prices are not stored, so item/business revenue uses current-rate estimates. DEFINES_ACCESS and ADMIN_PRIVILEGES store assignments; application permissions are enforced through login roles and business scope, not these rows.

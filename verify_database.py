@@ -89,10 +89,11 @@ def verify() -> dict:
                 "SELECT COUNT(*) FROM admin_privileges c LEFT JOIN admin p ON p.admin_id=c.admin_id WHERE p.admin_id IS NULL",
                 "SELECT COUNT(*) FROM auth_account c LEFT JOIN customer p ON p.customer_id=c.customer_id WHERE c.customer_id IS NOT NULL AND p.customer_id IS NULL",
                 "SELECT COUNT(*) FROM auth_account c LEFT JOIN employee p ON p.employee_id=c.employee_id WHERE c.employee_id IS NOT NULL AND p.employee_id IS NULL",
+                "SELECT COUNT(*) FROM auth_account c LEFT JOIN manager p ON p.manager_id=c.manager_id WHERE c.manager_id IS NOT NULL AND p.manager_id IS NULL",
                 "SELECT COUNT(*) FROM auth_account c LEFT JOIN admin p ON p.admin_id=c.admin_id WHERE c.admin_id IS NOT NULL AND p.admin_id IS NULL",
             )
             assert all(scalar(cursor, query) == 0 for query in orphan_queries)
-            checks.append("All 15 foreign-key relationships are free of orphan rows")
+            checks.append("All 16 foreign-key relationships are free of orphan rows")
 
             unpaid = scalar(
                 cursor,
@@ -146,6 +147,9 @@ def verify() -> dict:
             )
             assert sample_emails == 0
             checks.append("Every sample account email is the lowercase name plus @gmail.com")
+            cursor.execute("SELECT role, COUNT(*) FROM auth_account GROUP BY role")
+            assert dict(cursor.fetchall()) == {"CUSTOMER": 31, "EMPLOYEE": 20, "MANAGER": 20, "ADMIN": 20}
+            checks.append("All four authentication roles have their expected sample accounts; no legacy STAFF remains")
         connection.rollback()
 
         equipment_columns = "equipment_id,equipment_type,description,rate,rate_unit,status,business_id"
@@ -189,6 +193,17 @@ def verify() -> dict:
               "INSERT INTO cart_item (cart_id,equipment_id,start_at,end_at) VALUES (9001,1,'2027-02-04 09:00:00','2027-02-05 09:00:00')")),
             ("Duplicate account email rejected", 1062,
              "INSERT INTO auth_account (account_id,email,password_hash,role,customer_id) VALUES (9001,'AlexCarter@gmail.com','test','CUSTOMER',1)"),
+            ("Legacy STAFF authentication role rejected", 3819,
+             "INSERT INTO auth_account (account_id,email,password_hash,role) VALUES (9001,'legacy-test@example.com','test','STAFF')"),
+            ("Authentication role without its person link rejected", 3819,
+             "INSERT INTO auth_account (account_id,email,password_hash,role) VALUES (9001,'missing-link@example.com','test','EMPLOYEE')"),
+            ("Authentication role linked to the wrong person type rejected", 3819,
+             ("INSERT INTO manager (manager_id,first_name,last_name,business_id) VALUES (9001,'Test','Manager',1)",
+              "INSERT INTO auth_account (account_id,email,password_hash,role,manager_id) VALUES (9001,'wrong-role@example.com','test','EMPLOYEE',9001)")),
+            ("Authentication account with multiple person types rejected", 3819,
+             ("INSERT INTO customer (customer_id,first_name,last_name) VALUES (9001,'Test','Customer')",
+              "INSERT INTO employee (employee_id,first_name,last_name,manager_id) VALUES (9001,'Test','Employee',1)",
+              "INSERT INTO auth_account (account_id,email,password_hash,role,customer_id,employee_id) VALUES (9001,'multiple-links@example.com','test','CUSTOMER',9001,9001)")),
             ("Missing required manager rejected", 1048,
              "INSERT INTO employee (employee_id,first_name,last_name,manager_id) VALUES (9001,'Test','Person',NULL)"),
             ("Invalid equipment status rejected", 3819,

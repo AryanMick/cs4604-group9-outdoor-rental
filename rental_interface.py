@@ -80,6 +80,11 @@ def deny_unless_elevated() -> None:
     if not is_elevated():
         abort(403 if is_logged_in() else 401)
 
+def deny_unless_manager_or_admin() -> None:
+    """Only managers and admins can create staff accounts."""
+    if not (is_manager() or is_admin()):
+        abort(403 if is_logged_in() else 401)
+
 def deny_unless_logged_in() -> None:
     """Abort with 401 for visitors who are not logged in."""
     if not is_logged_in():
@@ -385,7 +390,7 @@ def manager_delete_equipment(equipment_id: int):
 
 @app.route("/go")
 def choose_table():
-    deny_unless_elevated()
+    deny_unless_admin()
     table = request.args.get("table", "")
     if not table:
         return redirect(request.referrer or url_for("dashboard"))
@@ -396,7 +401,7 @@ def choose_table():
 
 @app.route("/table/<table>")
 def show_table(table: str):
-    deny_unless_elevated()
+    deny_unless_admin()
     if table not in CHOICES:
         abort(404)
     try:
@@ -662,13 +667,41 @@ def profile():
 
     return render_template("auth/profile.html", profile=profile_data)
 
+def _validate_account_csrf() -> None:
+    token = session.get("csrf_token")
+    if not token or not secrets.compare_digest(token, request.form.get("csrf_token", "")):
+        abort(400)
+
+
+def _account_form_error(*, include_business: bool = False) -> str | None:
+    """Validate required account values before opening a write transaction."""
+    limits = {"email": 254, "first_name": 80, "last_name": 80, "password": 1024}
+    if include_business:
+        limits.update(business_name=120, business_address=255)
+    for field, maximum in limits.items():
+        value = request.form.get(field, "")
+        if field != "password":
+            value = value.strip()
+        label = field.replace("_", " ").capitalize()
+        if not value.strip():
+            return f"{label} is required."
+        if len(value) > maximum:
+            return f"{label} must be at most {maximum} characters."
+    email = request.form.get("email", "").strip()
+    if email.count("@") != 1 or any(character.isspace() for character in email) or not all(email.split("@")):
+        return "Enter a valid email address."
+    return None
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":
         return render_template("auth/register.html")
-    token = session.get("csrf_token")
-    if not token or not secrets.compare_digest(token, request.form.get("csrf_token", "")):
-        abort(400)
+    _validate_account_csrf()
+    error = _account_form_error()
+    if error:
+        flash(error, "error")
+        return render_template("auth/register.html"), 400
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
     first_name = request.form.get("first_name", "").strip()
@@ -799,6 +832,12 @@ def new_business():
     if (request.method == "GET"):
         return render_template("auth/new_business.html")
 
+    _validate_account_csrf()
+    error = _account_form_error(include_business=True)
+    if error:
+        flash(error, "error")
+        return render_template("auth/new_business.html"), 400
+
     business_name = request.form.get("business_name", "").strip()
     business_address = request.form.get("business_address", "").strip()
     email = request.form.get("email", "").strip().lower()
@@ -863,6 +902,12 @@ def new_admin():
     if (request.method == "GET"):
         return render_template("auth/new_admin.html")
     
+    _validate_account_csrf()
+    error = _account_form_error()
+    if error:
+        flash(error, "error")
+        return render_template("auth/new_admin.html"), 400
+
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
     first_name = request.form.get("first_name", "").strip()
@@ -928,16 +973,22 @@ def _staff_form_options() -> dict:
 
 @app.route("/new_employee", methods=["GET", "POST"])
 def new_employee():
-    deny_unless_elevated()
+    deny_unless_manager_or_admin()
     if (request.method == "GET"):
         return render_template("auth/new_employee.html", **_staff_form_options())
     
+    _validate_account_csrf()
+    error = _account_form_error()
+    if error:
+        flash(error, "error")
+        return render_template("auth/new_employee.html", **_staff_form_options()), 400
+
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
     first_name = request.form.get("first_name", "").strip()
     last_name = request.form.get("last_name", "").strip()
-    manager_id = request.form.get("manager_id", type=int) if is_admin() else session["role_id"]
-    if not manager_id:
+    manager_id = request.form.get("manager_id", type=int) if is_admin() else session.get("role_id")
+    if not manager_id or manager_id < 1:
         flash("Choose a manager.", "error")
         return render_template("auth/new_employee.html", **_staff_form_options()), 400
     try:
@@ -945,7 +996,7 @@ def new_employee():
     except (RuntimeError, pymysql.MySQLError):
         app.logger.exception("Registration connection failure")
         flash("Unable to connect to the database.", "error")
-        return render_template("auth/new_employee.html"), 503
+        return render_template("auth/new_employee.html", **_staff_form_options()), 503
     try:
         with connection.cursor() as cursor:
             cursor.execute(
@@ -968,16 +1019,16 @@ def new_employee():
 
         if exc.args and exc.args[0] == 1062: # Duplicate email
             flash("That email is already registered.", "error")
-            return render_template("auth/register.html"), 409
+            return render_template("auth/new_employee.html", **_staff_form_options()), 409
 
         app.logger.exception("Registration constraint failed")
         flash("Unable to create the account.", "error")
-        return render_template("auth/new_employee.html"), 400
+        return render_template("auth/new_employee.html", **_staff_form_options()), 400
     except pymysql.MySQLError:
         connection.rollback()
         app.logger.exception("Registration database failure")
         flash("Unable to create the account.", "error")
-        return render_template("auth/new_employee.html"), 503
+        return render_template("auth/new_employee.html", **_staff_form_options()), 503
     finally:
         connection.close()
 
@@ -986,16 +1037,22 @@ def new_employee():
 
 @app.route("/new_manager", methods=["GET", "POST"])
 def new_manager():
-    deny_unless_elevated()
+    deny_unless_manager_or_admin()
     if (request.method == "GET"):
         return render_template("auth/new_manager.html", **_staff_form_options())
     
+    _validate_account_csrf()
+    error = _account_form_error()
+    if error:
+        flash(error, "error")
+        return render_template("auth/new_manager.html", **_staff_form_options()), 400
+
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
     first_name = request.form.get("first_name", "").strip()
     last_name = request.form.get("last_name", "").strip()
-    business_id = request.form.get("business_id", type=int) if is_admin() else session["business_id"]
-    if not business_id:
+    business_id = request.form.get("business_id", type=int) if is_admin() else session.get("business_id")
+    if not business_id or business_id < 1:
         flash("Choose a business.", "error")
         return render_template("auth/new_manager.html", **_staff_form_options()), 400
     try:
@@ -1003,7 +1060,7 @@ def new_manager():
     except (RuntimeError, pymysql.MySQLError):
         app.logger.exception("Registration connection failure")
         flash("Unable to connect to the database.", "error")
-        return render_template("auth/new_manager.html"), 503
+        return render_template("auth/new_manager.html", **_staff_form_options()), 503
     try:
         with connection.cursor() as cursor:
             cursor.execute(
@@ -1026,16 +1083,16 @@ def new_manager():
 
         if exc.args and exc.args[0] == 1062: # Duplicate email
             flash("That email is already registered.", "error")
-            return render_template("auth/new_manager.html"), 409
+            return render_template("auth/new_manager.html", **_staff_form_options()), 409
 
         app.logger.exception("Registration constraint failed")
         flash("Unable to create the account.", "error")
-        return render_template("auth/new_manager.html"), 400
+        return render_template("auth/new_manager.html", **_staff_form_options()), 400
     except pymysql.MySQLError:
         connection.rollback()
         app.logger.exception("Registration database failure")
         flash("Unable to create the account.", "error")
-        return render_template("auth/new_manager.html"), 503
+        return render_template("auth/new_manager.html", **_staff_form_options()), 503
     finally:
         connection.close()
 

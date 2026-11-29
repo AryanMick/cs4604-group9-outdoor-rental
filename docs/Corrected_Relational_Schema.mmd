@@ -4,17 +4,20 @@ erDiagram
     MANAGER ||--o{ EMPLOYEE : supervises
     CUSTOMER ||--o{ RESERVATION : makes
     RENTAL_EQUIPMENT ||--o{ RESERVATION : reserved_in
-    PAYMENT ||--o{ RESERVATION : covers
+    PAYMENT o|--o{ RESERVATION : covers
     CUSTOMER ||--o| CART : has
     CART ||--o{ CART_ITEM : holds
     RENTAL_EQUIPMENT ||--o{ CART_ITEM : added_as
     ADMIN ||--o{ DEFINES_ACCESS : assigns
     EMPLOYEE ||--o{ DEFINES_ACCESS : receives
     ADMIN ||--o{ ADMIN_PRIVILEGES : holds
-    CUSTOMER ||--o| AUTH_ACCOUNT : logs_in_as
-    EMPLOYEE ||--o| AUTH_ACCOUNT : logs_in_as
-    MANAGER ||--o| AUTH_ACCOUNT : logs_in_as
-    ADMIN ||--o| AUTH_ACCOUNT : logs_in_as
+    CUSTOMER o|--o| AUTH_ACCOUNT : logs_in_as
+    EMPLOYEE o|--o| AUTH_ACCOUNT : logs_in_as
+    MANAGER o|--o| AUTH_ACCOUNT : logs_in_as
+    ADMIN o|--o| AUTH_ACCOUNT : logs_in_as
+    %% Each AUTH_ACCOUNT has exactly one non-NULL person FK, matching role.
+    %% Other three person FKs are NULL. Each person FK is individually UNIQUE.
+    %% CART_ITEM has composite UNIQUE(cart_id, equipment_id).
     BUSINESS {
         int business_id PK
         varchar business_name
@@ -80,10 +83,10 @@ erDiagram
         varchar email UK
         varchar password_hash
         varchar role
-        int customer_id FK, UK
-        int employee_id FK, UK
-        int manager_id FK, UK
-        int admin_id FK, UK
+        int customer_id FK, UK "nullable; exactly one person FK per account"
+        int employee_id FK, UK "nullable; exactly one person FK per account"
+        int manager_id FK, UK "nullable; exactly one person FK per account"
+        int admin_id FK, UK "nullable; exactly one person FK per account"
     }
     CART {
         int cart_id PK
@@ -92,8 +95,8 @@ erDiagram
     }
     CART_ITEM {
         int cart_item_id PK
-        int cart_id FK
-        int equipment_id FK
+        int cart_id FK "UQ pair with equipment_id"
+        int equipment_id FK "UQ pair with cart_id"
         datetime start_at
         datetime end_at
     }
