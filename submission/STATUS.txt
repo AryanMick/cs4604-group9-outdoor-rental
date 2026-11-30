@@ -6,7 +6,7 @@ Presentation: https://docs.google.com/presentation/d/1lCvyy4Cb7ZCBkoxWvFDElBZoRh
 
 Included deliverables:
 - submission/Deliverables.pdf: verification report, rubric mapping, schema and all screenshot evidence.
-- submission/Presentation.pptx: condensed 16-slide PowerPoint with the revised outdoor theme and Aryan and Tanner contribution slides; editable Google Slides copy linked above.
+- submission/Presentation.pptx: condensed 15-slide PowerPoint with a white-and-navy design and a simplified title page and Aryan and Tanner contribution slides; editable Google Slides copy linked above.
 - database/07_exported_schema.sql: actual MySQL schema-only export, successfully reimported.
 - docs/Corrected_Relational_Schema.svg: corrected relational diagram.
 - submission/screenshots/: 70 captured images, including historical diagnostic evidence labeled in the report.
