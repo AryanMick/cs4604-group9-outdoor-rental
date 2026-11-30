@@ -51,7 +51,7 @@
     "foreign_keys": 16
   },
   "real_customer_use": "Classroom demo only; no real customer",
-  "individual_contribution_breakdown": "Omitted at user request",
+  "individual_contribution_breakdown": "Aryan and Tanner included in the revised presentation. John and Timothy details remain to be added by the team.",
   "limits": [
     "GitLab migration awaits an actual GitLab destination; provided repository URL is GitHub."
   ],
@@ -80,5 +80,12 @@
     "total_demo_payments": "54.00"
   },
   "tested_commit": "d780cbb",
-  "presentation_url": "https://docs.google.com/presentation/d/1XHIUBaFEOlO0O-8n2qQHV1qGkV-TLRAWv_CZQx2QD-U/edit"
+  "presentation_url": "https://docs.google.com/presentation/d/1lCvyy4Cb7ZCBkoxWvFDElBZoRhEOmsxiv6e4d8vRwO8/edit",
+  "presentation_revision": {
+    "date": "2026-11-30",
+    "slides": 16,
+    "previous_slides": 24,
+    "sha256": "0fc9d4a2be44523216886108516370ddae3da124ee44f00408cb4ab03ae3524e",
+    "application_code_unchanged": true
+  }
 }
