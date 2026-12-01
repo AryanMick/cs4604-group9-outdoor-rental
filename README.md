@@ -2,6 +2,16 @@
 
 CS4604 Group 9 — MySQL and Python with Flask
 
+This local web application manages outdoor equipment rentals across multiple businesses. Customers can browse and reserve equipment, while staff and administrators manage business operations and view reports.
+
+## Features
+
+- Customer registration, equipment search and rate sorting, cart checkout, and rental history
+- Role-based dashboards for customers, employees, managers, and administrators
+- Business-scoped staff rental summaries and walk-in customer checkout
+- Named administration forms and statistical reports using SQL joins and aggregates
+- MySQL schema constraints and triggers that help prevent invalid or overlapping reservations
+
 ## Run it
 
 1. Install [Python 3.10 or newer](https://www.python.org/downloads/) and [MySQL 8.4](https://dev.mysql.com/downloads/mysql/8.4.html), then start MySQL
@@ -26,7 +36,7 @@ Stop with **Ctrl+C** and run the same command next time
 ## Use it
 
 - **Login** uses the email and password in `auth_account`; customers can create an account with **Register**. Roles are customer, employee, manager, and admin
-- Fresh setup generates unique random initial passwords and saves the sign-in details in `demo_credentials_<database>.json` beside `db_config.json`. Open this private local file to find the account email and initial password for the role you want to demonstrate; there is no shared default password. The file is created with mode `0600`, is ignored by Git, and is never overwritten. Password changes in the application do not update this initial-credentials file.
+- Fresh setup generates unique random initial passwords and saves the sign-in details in `demo_credentials_<database>.json` beside `db_config.json`. Open this private local file to find the account email and initial password for the role you want to demonstrate; there is no shared default password. The file is created with mode `0600` on systems that support POSIX permissions, is ignored by Git, and is never overwritten. On Windows, check the file's access permissions separately. Password changes in the application do not update this initial-credentials file.
 - Fresh sample databases have 72 login accounts: 31 customers, 20 employees, 20 managers, and one initial administrator. The other 19 `admin` person rows are historical sample records without login accounts. Only the first administrator is bootstrapped during setup; sign in as that administrator to create later administrator accounts with **Add an administrator**.
 - Each user signs in with a unique email and a password. The database stores salted password hashes. Customers can self-register; every signed-in role can use **My account / Profile** to change their own password and **Log out** to end the session.
 - Customers choose a business, add equipment to their own cart, and complete the practice checkout
@@ -72,7 +82,16 @@ The boardshop equipment photos are from Pexels: [mountain bike](https://www.pexe
 4. Click **My Rentals** on the confirmation screen. Both items should appear under one payment in **Pending Pickup**, with business, dates, status, cost, and image fallback.
 5. Log out and back in: reservations persist although the cart is reset.
 6. To exercise Active Rentals and History, an administrator can open **Find and manage records → Reservations**, select the named customer/equipment booking, and change its status in the management form. A `RESERVED` booking whose start has passed is active; a passed due date shows an overdue warning. Set a demo booking to `RETURNED` or `CANCELLED` to move it to history.
-7. Other customers' reservations must not appear. Automated tests also cover session scoping, mixed-status multi-item orders, missing data, image fallback, and database errors: `python -m unittest discover tests`.
+7. Other customers' reservations must not appear. Automated tests also cover session scoping, mixed-status multi-item orders, missing data, image fallback, and database errors.
+
+Run the automated tests with the project's virtual-environment Python interpreter:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+On macOS or Linux, use `.venv/bin/python -m unittest discover -s tests`.
+On Windows, the credential-file test that checks POSIX mode `0600` can fail because Windows reports file permissions differently.
 
 ## If it fails
 
@@ -94,7 +113,7 @@ Keep `db_config.json`, `demo_credentials_<database>.json`, and `.venv` on your c
 - `rental_interface.py` and `table_actions.py` — admin pages and database actions
 - `customer_routes.py` and `customer_service.py` — customer pages and their database logic
 - `templates/` and `static/` — HTML, CSS, and JavaScript (`static/vendor/flatpickr` is the calendar library)
-- `tests/` — unit tests: `python -m unittest discover tests`
+- `tests/` — automated tests
 - `requirements.txt` — Python packages
 
 ## Reports and admin screens
